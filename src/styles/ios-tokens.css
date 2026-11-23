@@ -1,0 +1,204 @@
+/*
+ * iOS Human Interface Guidelines (HIG) Design Tokens
+ * Light Grouped (#F2F2F7 / #FFFFFF) & Pure Dark OLED (#000000 / #1C1C1E)
+ */
+
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --font-ios:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+    'Inter Variable', system-ui, sans-serif;
+
+  /* Surfaces — iOS Light Grouped */
+  --ios-bg-grouped: #f2f2f7;
+  --ios-surface: #ffffff;
+  --ios-surface-secondary: #f9f9fb;
+  --ios-surface-tertiary: #efeff4;
+  --ios-surface-pressed: #e5e5ea;
+
+  /* Fills */
+  --ios-fill-primary: rgba(120, 120, 128, 0.2);
+  --ios-fill-secondary: rgba(120, 120, 128, 0.16);
+  --ios-fill-tertiary: rgba(118, 118, 128, 0.12);
+
+  /* Labels (tuned >= 4.5:1 for secondary body text) */
+  --ios-label-primary: #000000;
+  --ios-label-secondary: rgba(60, 60, 67, 0.68);
+  --ios-label-tertiary: rgba(60, 60, 67, 0.44);
+
+  /* Hairlines & separators */
+  --ios-separator: rgba(60, 60, 67, 0.14);
+  --ios-separator-strong: rgba(60, 60, 67, 0.24);
+
+  /* iOS System Semantic Accents */
+  --ios-blue: #007aff;
+  --ios-blue-soft: rgba(0, 122, 255, 0.12);
+  --ios-green: #248a3d;
+  --ios-green-dot: #34c759;
+  --ios-green-soft: rgba(52, 199, 89, 0.14);
+  --ios-orange: #c96800;
+  --ios-orange-soft: rgba(255, 149, 0, 0.14);
+  --ios-indigo: #5856d6;
+  --ios-indigo-soft: rgba(88, 86, 214, 0.13);
+  --ios-red: #d70015;
+  --ios-red-soft: rgba(255, 59, 48, 0.13);
+
+  /* Frosted Glass / Glassmorphism (Light) */
+  --ios-glass-bg: rgba(255, 255, 255, 0.72);
+  --ios-glass-bg-elevated: rgba(255, 255, 255, 0.84);
+  --ios-glass-border: rgba(255, 255, 255, 0.82);
+  --ios-glass-outer-ring: rgba(0, 0, 0, 0.05);
+  --ios-glass-shadow:
+    0 10px 28px -10px rgba(15, 23, 42, 0.1),
+    0 1px 2px rgba(15, 23, 42, 0.05);
+
+  /* Bento Card Shadow */
+  --ios-card-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.03),
+    0 6px 18px -10px rgba(0, 0, 0, 0.06);
+
+  /* Segmented Control */
+  --ios-segmented-track: rgba(118, 118, 128, 0.12);
+  --ios-segmented-thumb: #ffffff;
+  --ios-segmented-thumb-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.12),
+    0 3px 1px rgba(0, 0, 0, 0.04);
+
+  /* Ambient tint behind hero frosted card */
+  --ios-ambient-a: rgba(0, 122, 255, 0.14);
+  --ios-ambient-b: rgba(52, 199, 89, 0.11);
+
+  /* Motion Curves (Apple HIG / Emil Kowalski) */
+  --ease-ios-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-ios-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-ios-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Radii */
+  --radius-bento-sm: 14px;
+  --radius-bento-md: 18px;
+  --radius-bento-lg: 22px;
+  --radius-bento-xl: 24px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    /* Surfaces — Pure Dark OLED */
+    --ios-bg-grouped: #000000;
+    --ios-surface: #1c1c1e;
+    --ios-surface-secondary: #2c2c2e;
+    --ios-surface-tertiary: #3a3a3c;
+    --ios-surface-pressed: #2c2c2e;
+
+    /* Fills */
+    --ios-fill-primary: rgba(120, 120, 128, 0.36);
+    --ios-fill-secondary: rgba(120, 120, 128, 0.32);
+    --ios-fill-tertiary: rgba(118, 118, 128, 0.24);
+
+    /* Labels */
+    --ios-label-primary: #ffffff;
+    --ios-label-secondary: rgba(235, 235, 245, 0.68);
+    --ios-label-tertiary: rgba(235, 235, 245, 0.42);
+
+    /* Separators */
+    --ios-separator: rgba(84, 84, 88, 0.52);
+    --ios-separator-strong: rgba(118, 118, 128, 0.48);
+
+    /* iOS System Dark Accents */
+    --ios-blue: #0a84ff;
+    --ios-blue-soft: rgba(10, 132, 255, 0.18);
+    --ios-green: #30d158;
+    --ios-green-dot: #30d158;
+    --ios-green-soft: rgba(48, 209, 88, 0.18);
+    --ios-orange: #ff9f0a;
+    --ios-orange-soft: rgba(255, 159, 10, 0.18);
+    --ios-indigo: #7d7aff;
+    --ios-indigo-soft: rgba(94, 92, 230, 0.22);
+    --ios-red: #ff453a;
+    --ios-red-soft: rgba(255, 69, 58, 0.2);
+
+    /* Frosted Glass / Glassmorphism (OLED Dark) */
+    --ios-glass-bg: rgba(28, 28, 30, 0.72);
+    --ios-glass-bg-elevated: rgba(44, 44, 46, 0.78);
+    --ios-glass-border: rgba(255, 255, 255, 0.14);
+    --ios-glass-outer-ring: rgba(255, 255, 255, 0.08);
+    --ios-glass-shadow:
+      0 14px 36px -12px rgba(0, 0, 0, 0.8),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+
+    /* Bento Card Shadow */
+    --ios-card-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.06);
+
+    /* Segmented Control */
+    --ios-segmented-track: rgba(118, 118, 128, 0.24);
+    --ios-segmented-thumb: #636366;
+    --ios-segmented-thumb-shadow:
+      0 3px 8px rgba(0, 0, 0, 0.35),
+      0 1px 1px rgba(0, 0, 0, 0.2);
+
+    /* Ambient tint behind hero frosted card (restrained for pure OLED) */
+    --ios-ambient-a: rgba(10, 132, 255, 0.22);
+    --ios-ambient-b: rgba(48, 209, 88, 0.14);
+  }
+}
+
+:root[data-theme='dark'] {
+  --ios-bg-grouped: #000000;
+  --ios-surface: #1c1c1e;
+  --ios-surface-secondary: #2c2c2e;
+  --ios-surface-tertiary: #3a3a3c;
+  --ios-surface-pressed: #2c2c2e;
+
+  --ios-fill-primary: rgba(120, 120, 128, 0.36);
+  --ios-fill-secondary: rgba(120, 120, 128, 0.32);
+  --ios-fill-tertiary: rgba(118, 118, 128, 0.24);
+
+  --ios-label-primary: #ffffff;
+  --ios-label-secondary: rgba(235, 235, 245, 0.68);
+  --ios-label-tertiary: rgba(235, 235, 245, 0.42);
+
+  --ios-separator: rgba(84, 84, 88, 0.52);
+  --ios-separator-strong: rgba(118, 118, 128, 0.48);
+
+  --ios-blue: #0a84ff;
+  --ios-blue-soft: rgba(10, 132, 255, 0.18);
+  --ios-green: #30d158;
+  --ios-green-dot: #30d158;
+  --ios-green-soft: rgba(48, 209, 88, 0.18);
+  --ios-orange: #ff9f0a;
+  --ios-orange-soft: rgba(255, 159, 10, 0.18);
+  --ios-indigo: #7d7aff;
+  --ios-indigo-soft: rgba(94, 92, 230, 0.22);
+  --ios-red: #ff453a;
+  --ios-red-soft: rgba(255, 69, 58, 0.2);
+
+  --ios-glass-bg: rgba(28, 28, 30, 0.72);
+  --ios-glass-bg-elevated: rgba(44, 44, 46, 0.78);
+  --ios-glass-border: rgba(255, 255, 255, 0.14);
+  --ios-glass-outer-ring: rgba(255, 255, 255, 0.08);
+  --ios-glass-shadow:
+    0 14px 36px -12px rgba(0, 0, 0, 0.8),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+
+  --ios-card-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.06);
+
+  --ios-segmented-track: rgba(118, 118, 128, 0.24);
+  --ios-segmented-thumb: #636366;
+  --ios-segmented-thumb-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.35),
+    0 1px 1px rgba(0, 0, 0, 0.2);
+
+  --ios-ambient-a: rgba(10, 132, 255, 0.22);
+  --ios-ambient-b: rgba(48, 209, 88, 0.14);
+}

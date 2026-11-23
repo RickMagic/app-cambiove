@@ -1,0 +1,305 @@
+@import 'tailwindcss';
+@import './ios-tokens.css';
+
+/* Mobile-native baseline (safe areas, 100dvh, tap feel, overscroll) */
+html {
+  font-family: var(--font-ios);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  background-color: var(--ios-bg-grouped);
+  color: var(--ios-label-primary);
+  transition:
+    background-color 220ms var(--ease-ios-out),
+    color 220ms var(--ease-ios-out);
+}
+
+html,
+body,
+#root {
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--ios-bg-grouped);
+}
+
+::selection {
+  background-color: var(--ios-blue-soft);
+  color: var(--ios-label-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ios-blue);
+  outline-offset: 2px;
+}
+
+input,
+textarea,
+select {
+  font-size: 16px;
+  caret-color: var(--ios-blue);
+}
+
+button,
+a,
+[role='button'],
+[role='tab'],
+.tappable {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Typography Scale (iOS HIG) */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.ios-large-title {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  line-height: 1.08;
+  font-optical-sizing: auto;
+}
+
+.ios-amount-hero {
+  font-size: clamp(2rem, 9.5vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.034em;
+  line-height: 1.04;
+  font-variant-numeric: tabular-nums;
+  font-optical-sizing: auto;
+}
+
+.ios-headline {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.014em;
+  line-height: 1.25;
+}
+
+.ios-subhead {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1.3;
+}
+
+.ios-footnote {
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.002em;
+  line-height: 1.3;
+}
+
+/* Surfaces — Solid Bento & Frosted Glass */
+.ios-card {
+  background-color: var(--ios-surface);
+  box-shadow: var(--ios-card-shadow);
+  border: 0.5px solid var(--ios-separator);
+  transition:
+    background-color 220ms var(--ease-ios-out),
+    border-color 220ms var(--ease-ios-out),
+    transform 120ms var(--ease-ios-out);
+}
+
+.ios-card-elevated {
+  background-color: var(--ios-surface-secondary);
+  box-shadow: var(--ios-card-shadow);
+  border: 0.5px solid var(--ios-separator);
+}
+
+.ios-glass {
+  background-color: var(--ios-glass-bg);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--ios-glass-border);
+  box-shadow: var(--ios-glass-shadow);
+  transition:
+    background-color 220ms var(--ease-ios-out),
+    border-color 220ms var(--ease-ios-out),
+    transform 120ms var(--ease-ios-out);
+}
+
+.ios-glass-elevated {
+  background-color: var(--ios-glass-bg-elevated);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  backdrop-filter: blur(20px) saturate(190%);
+  border: 1px solid var(--ios-glass-border);
+  box-shadow: var(--ios-glass-shadow);
+}
+
+/* Subtle tactile press feedback (instant on pointer-down / :active) */
+.ios-press {
+  transition:
+    transform 120ms var(--ease-ios-out),
+    opacity 120ms var(--ease-ios-out),
+    background-color 140ms var(--ease-ios-out);
+}
+
+.ios-press:active {
+  transform: scale(0.97);
+}
+
+.ios-press-row {
+  transition:
+    background-color 120ms var(--ease-ios-out),
+    transform 120ms var(--ease-ios-out);
+}
+
+.ios-press-row:active {
+  background-color: var(--ios-surface-pressed);
+}
+
+/* Teclado numérico integrado estilo calculadora iOS */
+.ios-key {
+  background-color: var(--ios-surface);
+  color: var(--ios-label-primary);
+  border: 0.5px solid var(--ios-separator);
+  box-shadow: var(--ios-card-shadow);
+  transition:
+    transform 95ms var(--ease-ios-out),
+    background-color 95ms var(--ease-ios-out),
+    opacity 95ms var(--ease-ios-out);
+}
+
+.ios-key:active {
+  transform: scale(0.95);
+  background-color: var(--ios-surface-pressed);
+}
+
+.ios-key-secondary {
+  background-color: var(--ios-fill-secondary);
+  color: var(--ios-label-primary);
+  border: 0.5px solid transparent;
+  transition:
+    transform 95ms var(--ease-ios-out),
+    background-color 95ms var(--ease-ios-out);
+}
+
+.ios-key-secondary:active {
+  transform: scale(0.95);
+  background-color: var(--ios-fill-primary);
+}
+
+.ios-key-primary {
+  background-color: var(--ios-blue);
+  color: #ffffff;
+  border: 0.5px solid transparent;
+  box-shadow: 0 6px 16px -6px rgba(0, 122, 255, 0.45);
+  transition:
+    transform 95ms var(--ease-ios-out),
+    background-color 140ms var(--ease-ios-out),
+    opacity 95ms var(--ease-ios-out);
+}
+
+.ios-key-primary:active {
+  transform: scale(0.95);
+  opacity: 0.9;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ios-hover-lift:hover {
+    background-color: var(--ios-surface-secondary);
+  }
+  .ios-hover-row:hover {
+    background-color: var(--ios-surface-secondary);
+  }
+  .ios-key:hover {
+    background-color: var(--ios-surface-secondary);
+  }
+  .ios-key-secondary:hover {
+    background-color: var(--ios-fill-primary);
+  }
+}
+
+/* Safe area container for 100dvh APK shell */
+.safe-shell {
+  padding-top: max(12px, env(safe-area-inset-top, 0px));
+  padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+.sheet-scroll {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ios-fill-primary) transparent;
+}
+
+@keyframes iosSkeletonPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.ios-skeleton {
+  background-color: var(--ios-fill-secondary);
+  animation: iosSkeletonPulse 1.35s ease-in-out infinite;
+}
+
+@keyframes iosSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ios-spin {
+  animation: iosSpin 750ms linear infinite;
+}
+
+/* Accessibility: Reduced Transparency, High Contrast, Reduced Motion */
+@media (prefers-reduced-transparency: reduce) {
+  .ios-glass,
+  .ios-glass-elevated {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--ios-surface);
+    border-color: var(--ios-separator-strong);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .ios-card,
+  .ios-card-elevated,
+  .ios-glass,
+  .ios-glass-elevated {
+    border-width: 1px;
+    border-color: var(--ios-separator-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  .ios-card,
+  .ios-glass,
+  .ios-press,
+  .ios-press-row,
+  .ios-key,
+  .ios-key-secondary,
+  .ios-key-primary {
+    transition: opacity 150ms ease, background-color 150ms ease;
+  }
+  .ios-press:active,
+  .ios-key:active,
+  .ios-key-secondary:active,
+  .ios-key-primary:active {
+    transform: none;
+  }
+  .ios-skeleton,
+  .ios-spin {
+    animation: none;
+  }
+}
