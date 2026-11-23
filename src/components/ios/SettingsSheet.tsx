@@ -150,7 +150,7 @@ export function SettingsSheet({
       >
         <Smartphone className="h-3.5 w-3.5" strokeWidth={2} />
         <span className="tabular-nums">
-          CambioVE v0.5.0 · DolarApi VE &amp; CriptoYa
+          CambioVE v0.6.0 · DolarApi VE &amp; CriptoYa
         </span>
       </div>
     </IosBottomSheet>

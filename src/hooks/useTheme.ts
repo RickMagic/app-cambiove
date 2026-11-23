@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { StatusBar, Style } from '@capacitor/status-bar';
 import type { ThemePreference } from '../types/currency';
 
 const THEME_STORAGE_KEY = 'cambiove.theme';
@@ -22,6 +24,22 @@ function getSystemTheme(): ResolvedTheme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches
     ? 'dark'
     : 'light';
+}
+
+function syncNativeStatusBar(resolved: ResolvedTheme) {
+  try {
+    if (!Capacitor.isNativePlatform()) return;
+    const isDark = resolved === 'dark';
+    void StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
+    void StatusBar.setBackgroundColor({
+      color: isDark ? '#000000' : '#F2F2F7',
+    }).catch(() => {});
+    void StatusBar.setStyle({
+      style: isDark ? Style.Dark : Style.Light,
+    }).catch(() => {});
+  } catch {
+    // Ignorar en navegador web
+  }
 }
 
 function applyThemeToDocument(
@@ -48,6 +66,8 @@ function applyThemeToDocument(
     document.head.appendChild(meta);
   }
   meta.setAttribute('content', themeColor);
+
+  syncNativeStatusBar(resolved);
 }
 
 export function useTheme() {

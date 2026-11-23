@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Flecha superior hacia la derecha (Divisa -> Bs) -->
+    <path
+        android:pathData="M34,44 L72,44 M62,34 L72,44 L62,54"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Flecha inferior hacia la izquierda (Bs -> Divisa) -->
+    <path
+        android:pathData="M74,64 L36,64 M46,54 L36,64 L46,74"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

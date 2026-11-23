@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Squircle azul iOS centrado en el icono de splash -->
+    <path
+        android:fillColor="#007AFF"
+        android:pathData="M38,24 L70,24 C77.73,24 84,30.27 84,38 L84,70 C84,77.73 77.73,84 70,84 L38,84 C30.27,84 24,77.73 24,70 L24,38 C24,30.27 30.27,24 38,24 Z" />
+    <path
+        android:pathData="M38,46 L68,46 M60,38 L68,46 L60,54"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M70,62 L40,62 M48,54 L40,62 L48,70"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
