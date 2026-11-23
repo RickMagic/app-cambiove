@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
 import {
   ArrowLeftRight,
   Check,
   Coins,
   Euro,
+  Keyboard,
   Landmark,
   RefreshCw,
   SlidersHorizontal,
@@ -18,15 +20,24 @@ import {
   GroupedListRow,
   IosButton,
   NumericKeypad,
+  QuickPresetStrip,
   RateRowSkeleton,
+  RateTrendCard,
   RatesDetailSheet,
   SegmentedControl,
   SettingsSheet,
   StatusPill,
   ThemeToggleButton,
+  ThumbActionDock,
 } from './components';
 import type { ComparatorCopyId, SegmentOption } from './components';
-import { useConverter, useRates, useSettings, useTheme } from './hooks';
+import {
+  useConverter,
+  useRateHistory,
+  useRates,
+  useSettings,
+  useTheme,
+} from './hooks';
 import type { ConversionDirection } from './hooks';
 import type {
   DisplayRateKey,
@@ -102,9 +113,26 @@ const RATE_SYMBOLS: Record<RateKey, string> = {
 
 function getHeroFontClass(formattedText: string): string {
   const len = formattedText.length;
-  if (len <= 9) return 'text-[clamp(1.95rem,9vw,2.45rem)]';
-  if (len <= 12) return 'text-[clamp(1.55rem,7.2vw,1.95rem)]';
-  return 'text-[clamp(1.3rem,5.8vw,1.6rem)]';
+  if (len <= 9) return 'text-[clamp(1.9rem,8.5vw,2.65rem)] min-[680px]:text-[clamp(1.85rem,3.6vw,2.75rem)]';
+  if (len <= 12) return 'text-[clamp(1.5rem,6.8vw,2.05rem)] min-[680px]:text-[clamp(1.5rem,2.8vw,2.15rem)]';
+  return 'text-[clamp(1.25rem,5.4vw,1.65rem)] min-[680px]:text-[clamp(1.25rem,2.2vw,1.7rem)]';
+}
+
+function useIsWideLayout(): boolean {
+  const [isWide, setIsWide] = useState<boolean>(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(min-width: 680px)').matches
+      : false,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 680px)');
+    const onChange = (event: MediaQueryListEvent) => setIsWide(event.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  return isWide;
 }
 
 export function App() {
@@ -125,9 +153,35 @@ export function App() {
     statusLabel,
     refresh,
   } = useRates();
+  const {
+    history,
+    isLoading: isHistoryLoading,
+    refreshHistory,
+  } = useRateHistory();
 
   const [ratesSheetOpen, setRatesSheetOpen] = useState(false);
   const [settingsSheetOpen, setSettingsSheetOpen] = useState(false);
+  const [keypadOpen, setKeypadOpen] = useState(false);
+  const isWideLayout = useIsWideLayout();
+
+  // Cerrar el teclado de la app si se abre un Bottom Sheet
+  useEffect(() => {
+    if (ratesSheetOpen || settingsSheetOpen) {
+      setKeypadOpen(false);
+    }
+  }, [ratesSheetOpen, settingsSheetOpen]);
+
+  // En PC, Enter cierra el teclado desplegable
+  useEffect(() => {
+    if (!keypadOpen) return;
+    const onEnter = (event: KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        setKeypadOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onEnter);
+    return () => window.removeEventListener('keydown', onEnter);
+  }, [keypadOpen]);
 
   const rates = snapshot?.rates ?? {};
   const anySheetOpen = ratesSheetOpen || settingsSheetOpen;
@@ -150,6 +204,7 @@ export function App() {
     appendDecimal,
     backspace,
     clear,
+    setPresetAmount,
     setDirection,
     toggleEuroMode,
     swapCurrency,
@@ -161,6 +216,7 @@ export function App() {
 
   const toastTimerRef = useRef<number | null>(null);
   const copyResetTimerRef = useRef<number | null>(null);
+  const feedScrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -373,7 +429,20 @@ export function App() {
   const onRefresh = useCallback(() => {
     hapticTap(settings.hapticsEnabled);
     void refresh();
-  }, [refresh, settings.hapticsEnabled]);
+    void refreshHistory(true);
+  }, [refresh, refreshHistory, settings.hapticsEnabled]);
+
+  const onSelectPreset = useCallback(
+    (rawValue: string, isAutoBcv?: boolean) => {
+      hapticSelection(settings.hapticsEnabled);
+      setPresetAmount(rawValue, Boolean(isAutoBcv));
+    },
+    [setPresetAmount, settings.hapticsEnabled],
+  );
+
+  const onChartScrubStep = useCallback(() => {
+    hapticSelection(settings.hapticsEnabled);
+  }, [settings.hapticsEnabled]);
 
   const onToggleTheme = useCallback(() => {
     hapticSelection(settings.hapticsEnabled);
@@ -388,6 +457,18 @@ export function App() {
   const onOpenSettingsSheet = useCallback(() => {
     hapticTap(settings.hapticsEnabled);
     setSettingsSheetOpen(true);
+  }, [settings.hapticsEnabled]);
+
+  const onOpenKeypad = useCallback(() => {
+    if (isWideLayout) return;
+    hapticTap(settings.hapticsEnabled);
+    setKeypadOpen(true);
+    feedScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [isWideLayout, settings.hapticsEnabled]);
+
+  const onCloseKeypad = useCallback(() => {
+    hapticTap(settings.hapticsEnabled);
+    setKeypadOpen(false);
   }, [settings.hapticsEnabled]);
 
   const onThemeChange = useCallback(
@@ -446,13 +527,396 @@ export function App() {
         ? 'Monto en Euros'
         : 'Monto en Dólares';
 
+  const heroCardNode = (
+    <section className="relative shrink-0 overflow-hidden rounded-[22px]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-[22px] opacity-90 blur-2xl"
+        style={{
+          background:
+            'radial-gradient(circle at 18% 22%, var(--ios-ambient-a), transparent 58%), radial-gradient(circle at 86% 80%, var(--ios-ambient-b), transparent 55%)',
+        }}
+      />
+
+      <BentoCard
+        variant="glass"
+        radius="lg"
+        className="relative px-4 pt-2.5 pb-3"
+        style={
+          !isWideLayout && keypadOpen
+            ? {
+                boxShadow:
+                  '0 0 0 1.5px var(--ios-blue), var(--ios-glass-shadow)',
+              }
+            : undefined
+        }
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span
+            className="ios-footnote truncate"
+            style={{ color: 'var(--ios-label-secondary)' }}
+          >
+            {heroTitle}
+          </span>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            {direction === 'FOREIGN_TO_VES' ? (
+              <button
+                type="button"
+                onClick={onToggleEuro}
+                aria-label={useEuro ? 'Cambiar a Dólares' : 'Cambiar a Euros'}
+                className="ios-press cursor-pointer rounded-full border-0 px-2.5 py-0.5 text-[11.5px] font-semibold"
+                style={
+                  useEuro
+                    ? {
+                        backgroundColor: 'var(--ios-indigo-soft)',
+                        color: 'var(--ios-indigo)',
+                      }
+                    : {
+                        backgroundColor: 'var(--ios-fill-tertiary)',
+                        color: 'var(--ios-label-secondary)',
+                      }
+                }
+              >
+                {useEuro ? 'Usar $' : 'Usar €'}
+              </button>
+            ) : null}
+
+            <button
+              type="button"
+              onClick={onSwap}
+              aria-label={`Intercambiar ${swapPairLabel}`}
+              className="ios-press inline-flex cursor-pointer items-center gap-1 rounded-full border-0 px-2.5 py-0.5 text-[11.5px] font-semibold tracking-tight tabular-nums"
+              style={{
+                backgroundColor: 'var(--ios-blue-soft)',
+                color: 'var(--ios-blue)',
+              }}
+            >
+              <ArrowLeftRight className="h-3 w-3" strokeWidth={2.3} />
+              <span>{swapPairLabel}</span>
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenKeypad}
+          aria-label="Editar monto con teclado numérico"
+          aria-expanded={!isWideLayout ? keypadOpen : true}
+          className="ios-press mt-1 flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent p-0 text-left"
+        >
+          <div className="flex min-w-0 items-baseline gap-2">
+            <span
+              className="text-[22px] font-semibold tracking-tight"
+              style={{ color: 'var(--ios-label-secondary)' }}
+            >
+              {activeMeta.symbol}
+            </span>
+
+            <span
+              aria-live="polite"
+              className={[
+                'truncate leading-[1.04] font-bold tracking-[-0.034em] tabular-nums',
+                getHeroFontClass(formattedInput),
+              ].join(' ')}
+              style={{
+                color:
+                  rawInput === '0'
+                    ? 'var(--ios-label-tertiary)'
+                    : 'var(--ios-label-primary)',
+              }}
+            >
+              {formattedInput}
+            </span>
+
+            {!isWideLayout && keypadOpen ? (
+              <span
+                aria-hidden="true"
+                className="ios-caret inline-block h-[28px] w-[2.5px] shrink-0 self-center rounded-full"
+                style={{ backgroundColor: 'var(--ios-blue)' }}
+              />
+            ) : null}
+          </div>
+
+          {!isWideLayout && !keypadOpen ? (
+            <span
+              className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-semibold"
+              style={{
+                backgroundColor: 'var(--ios-fill-tertiary)',
+                color: 'var(--ios-label-secondary)',
+              }}
+            >
+              <Keyboard className="h-3.5 w-3.5" strokeWidth={2.1} />
+              <span>Editar</span>
+            </span>
+          ) : null}
+        </button>
+      </BentoCard>
+    </section>
+  );
+
+  const statusRowNode = (
+    <div className="flex shrink-0 items-center justify-between gap-2 px-0.5">
+      <StatusPill
+        tone={statusTone}
+        label={statusLabel}
+        onClick={onOpenRatesSheet}
+        showChevron
+      />
+      {spreadBcvUsdt ? (
+        <button
+          type="button"
+          onClick={onOpenRatesSheet}
+          aria-label={`Ver detalle de brecha BCV/USDT ${spreadBcvUsdt}`}
+          className="ios-press shrink-0 cursor-pointer rounded-full border-0 px-2.5 py-1 text-[11.5px] font-semibold tabular-nums"
+          style={{
+            backgroundColor: 'var(--ios-orange-soft)',
+            color: 'var(--ios-orange)',
+          }}
+        >
+          Brecha BCV/USDT {spreadBcvUsdt}
+        </button>
+      ) : null}
+    </div>
+  );
+
+  const ratesSectionNode =
+    isInitialLoading && !hasAnyRate ? (
+      <RateRowSkeleton count={4} compact />
+    ) : !hasAnyRate ? (
+      <BentoCard
+        variant="solid"
+        radius="lg"
+        className="flex flex-col items-center px-5 py-6 text-center"
+      >
+        <div
+          className="flex h-11 w-11 items-center justify-center rounded-[14px]"
+          style={{
+            backgroundColor: 'var(--ios-red-soft)',
+            color: 'var(--ios-red)',
+          }}
+        >
+          <WifiOff className="h-5 w-5" strokeWidth={2} />
+        </div>
+        <h2 className="ios-headline mt-2.5">Sin conexión a las tasas</h2>
+        <p
+          className="ios-footnote mt-1 max-w-[250px]"
+          style={{ color: 'var(--ios-label-secondary)' }}
+        >
+          Verifica tu conexión e intenta actualizar nuevamente.
+        </p>
+        <IosButton
+          variant="primary"
+          size="sm"
+          onClick={onRefresh}
+          className="mt-3.5"
+        >
+          <RefreshCw
+            className={['h-3.5 w-3.5', isRefreshing ? 'ios-spin' : '']
+              .filter(Boolean)
+              .join(' ')}
+          />
+          Reintentar
+        </IosButton>
+      </BentoCard>
+    ) : (
+      <>
+        {/* Perspectiva 1: Comparador cara a cara "¿Qué te conviene?" (BCV vs USDT) */}
+        <ConvenienceComparator
+          direction={direction}
+          useEuro={useEuro}
+          amount={numericAmount}
+          rates={rates}
+          locale={settings.locale}
+          decimals={settings.decimals}
+          copiedId={copiedId}
+          onCopy={(id, display, plain) =>
+            void handleCopyComparator(id, display, plain)
+          }
+        />
+
+        {/* Perspectiva 2: Todas las monedas en Grouped Inset List */}
+        <section className="flex flex-col gap-1.5 pt-0.5">
+          <div className="flex items-center justify-between px-1">
+            <span
+              className="text-[11.5px] font-semibold tracking-wide uppercase"
+              style={{ color: 'var(--ios-label-secondary)' }}
+            >
+              Todas las monedas
+            </span>
+            <span
+              className="text-[11px] font-medium"
+              style={{ color: 'var(--ios-label-tertiary)' }}
+            >
+              Toca para copiar
+            </span>
+          </div>
+
+          <GroupedList aria-label="Todas las monedas y equivalentes">
+            {conversions.map((row, index) => {
+              const visual = RATE_VISUALS[index];
+              const Icon = visual.icon;
+              const isCopied = copiedId === row.key;
+              const hasMoreBelow =
+                index < conversions.length - 1 || customRow !== null;
+
+              return (
+                <GroupedListRow
+                  key={row.key}
+                  compact
+                  showDivider={hasMoreBelow}
+                  onClick={
+                    row.isUnavailable
+                      ? undefined
+                      : () =>
+                          void handleCopyRow(
+                            row.key,
+                            row.formattedOutput,
+                            row.copyPlainValue,
+                          )
+                  }
+                  ariaLabel={
+                    row.isUnavailable
+                      ? `${visual.title} no disponible`
+                      : `Copiar ${visual.title}: ${row.formattedOutput}`
+                  }
+                  leading={
+                    <div
+                      className="flex h-8 w-8 items-center justify-center rounded-[10px]"
+                      style={{
+                        backgroundColor: visual.tintBg,
+                        color: visual.tintColor,
+                      }}
+                    >
+                      <Icon className="h-[16px] w-[16px]" strokeWidth={2.1} />
+                    </div>
+                  }
+                  title={visual.title}
+                  subtitle={row.subtitle}
+                  trailing={
+                    <div className="flex flex-col items-end">
+                      <span
+                        className="inline-flex items-center gap-1 text-[15px] leading-[1.2] font-semibold tracking-[-0.014em] tabular-nums"
+                        style={{
+                          color: row.isUnavailable
+                            ? 'var(--ios-label-tertiary)'
+                            : isCopied
+                              ? 'var(--ios-green)'
+                              : 'var(--ios-label-primary)',
+                        }}
+                      >
+                        {isCopied ? (
+                          <Check className="h-3.5 w-3.5" strokeWidth={2.8} />
+                        ) : null}
+                        {row.formattedOutput}
+                      </span>
+                      <span
+                        className="text-[11.5px] leading-[1.25] font-medium tabular-nums"
+                        style={{ color: 'var(--ios-label-secondary)' }}
+                      >
+                        {row.formattedRate}
+                      </span>
+                    </div>
+                  }
+                />
+              );
+            })}
+
+            {customRow ? (
+              <GroupedListRow
+                compact
+                showDivider={false}
+                onClick={() =>
+                  void handleCopyRow(
+                    'custom',
+                    customRow.formattedOutput,
+                    customRow.copyPlainValue,
+                  )
+                }
+                ariaLabel={`Copiar Tasa manual: ${customRow.formattedOutput}`}
+                leading={
+                  <div
+                    className="flex h-8 w-8 items-center justify-center rounded-[10px]"
+                    style={{
+                      backgroundColor: 'var(--ios-fill-secondary)',
+                      color: 'var(--ios-label-primary)',
+                    }}
+                  >
+                    <SlidersHorizontal
+                      className="h-[15px] w-[15px]"
+                      strokeWidth={2.1}
+                    />
+                  </div>
+                }
+                title="Tasa manual"
+                subtitle="Personalizada"
+                trailing={
+                  <div className="flex flex-col items-end">
+                    <span
+                      className="inline-flex items-center gap-1 text-[15px] leading-[1.2] font-semibold tracking-[-0.014em] tabular-nums"
+                      style={{
+                        color:
+                          copiedId === 'custom'
+                            ? 'var(--ios-green)'
+                            : 'var(--ios-label-primary)',
+                      }}
+                    >
+                      {copiedId === 'custom' ? (
+                        <Check className="h-3.5 w-3.5" strokeWidth={2.8} />
+                      ) : null}
+                      {customRow.formattedOutput}
+                    </span>
+                    <span
+                      className="text-[11.5px] leading-[1.25] font-medium tabular-nums"
+                      style={{ color: 'var(--ios-label-secondary)' }}
+                    >
+                      {customRow.formattedRate}
+                    </span>
+                  </div>
+                }
+              />
+            ) : null}
+          </GroupedList>
+        </section>
+
+        {/* Perspectiva 3: Tendencia minimalista 7D / 30D estilo Apple Stocks */}
+        <RateTrendCard
+          history={history}
+          isLoading={isHistoryLoading}
+          locale={settings.locale}
+          liveUsdtRate={rates.usdt?.vesPerUnit}
+          onScrubStep={onChartScrubStep}
+        />
+      </>
+    );
+
+  const keypadNode = (
+    <NumericKeypad
+      locale={settings.locale}
+      swapCount={swapCount}
+      swapLabel={swapPairLabel}
+      justCopiedPrimary={justCopiedPrimary}
+      canCopyPrimary={primaryRow !== null && numericAmount > 0}
+      expanded={isWideLayout}
+      collapsible={!isWideLayout}
+      onDismiss={onCloseKeypad}
+      onDigit={onDigit}
+      onDoubleZero={onDoubleZero}
+      onDecimal={onDecimal}
+      onBackspace={onBackspace}
+      onClear={onClear}
+      onSwap={onSwap}
+      onCopyPrimary={() => void handleCopyPrimary()}
+    />
+  );
+
   return (
-    <main className="safe-shell relative mx-auto flex h-full w-full max-w-[430px] flex-col gap-2.5">
+    <main className="safe-shell relative mx-auto flex h-full w-full flex-col gap-2.5 2xl:max-w-[1280px]">
       <CopyToast message={toastMessage} />
 
       {/* Encabezado estilo iOS Large Bold Title */}
-      <header className="flex items-center justify-between pt-0.5">
-        <h1 className="text-[28px] leading-[1.08] font-bold tracking-[-0.028em]">
+      <header className="flex shrink-0 items-center justify-between pt-0.5">
+        <h1 className="text-[clamp(24px,6.5vw,30px)] leading-[1.08] font-bold tracking-[-0.028em]">
           CambioVE
         </h1>
         <div className="flex items-center gap-1.5">
@@ -483,350 +947,91 @@ export function App() {
         </div>
       </header>
 
-      {/* iOS Segmented Control de Dirección directa */}
-      <SegmentedControl
-        options={directionSegments}
-        value={direction}
-        onChange={onDirectionChange}
-        ariaLabel="Dirección de conversión"
-      />
-
-      {/* Zona central deslizable con ambas perspectivas (Comparador + Lista completa) */}
-      <div className="sheet-scroll flex min-h-0 flex-1 flex-col gap-2.5 pb-1">
-        {/* Hero Frosted Glass Bento Card */}
-        <section className="relative shrink-0 overflow-hidden rounded-[22px]">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[22px] opacity-90 blur-2xl"
-            style={{
-              background:
-                'radial-gradient(circle at 18% 22%, var(--ios-ambient-a), transparent 58%), radial-gradient(circle at 86% 80%, var(--ios-ambient-b), transparent 55%)',
-            }}
-          />
-
-          <BentoCard
-            variant="glass"
-            radius="lg"
-            className="relative px-4 pt-2.5 pb-3"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span
-                className="ios-footnote truncate"
-                style={{ color: 'var(--ios-label-secondary)' }}
-              >
-                {heroTitle}
-              </span>
-
-              <div className="flex shrink-0 items-center gap-1.5">
-                {direction === 'FOREIGN_TO_VES' ? (
-                  <button
-                    type="button"
-                    onClick={onToggleEuro}
-                    aria-label={useEuro ? 'Cambiar a Dólares' : 'Cambiar a Euros'}
-                    className="ios-press cursor-pointer rounded-full border-0 px-2.5 py-0.5 text-[11.5px] font-semibold"
-                    style={
-                      useEuro
-                        ? {
-                            backgroundColor: 'var(--ios-indigo-soft)',
-                            color: 'var(--ios-indigo)',
-                          }
-                        : {
-                            backgroundColor: 'var(--ios-fill-tertiary)',
-                            color: 'var(--ios-label-secondary)',
-                          }
-                    }
-                  >
-                    {useEuro ? 'Usar $' : 'Usar €'}
-                  </button>
-                ) : null}
-
-                <button
-                  type="button"
-                  onClick={onSwap}
-                  aria-label={`Intercambiar ${swapPairLabel}`}
-                  className="ios-press inline-flex cursor-pointer items-center gap-1 rounded-full border-0 px-2.5 py-0.5 text-[11.5px] font-semibold tracking-tight tabular-nums"
-                  style={{
-                    backgroundColor: 'var(--ios-blue-soft)',
-                    color: 'var(--ios-blue)',
-                  }}
-                >
-                  <ArrowLeftRight className="h-3 w-3" strokeWidth={2.3} />
-                  <span>{swapPairLabel}</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="mt-1 flex min-h-[44px] items-baseline gap-2">
-              <span
-                className="text-[22px] font-semibold tracking-tight"
-                style={{ color: 'var(--ios-label-secondary)' }}
-              >
-                {activeMeta.symbol}
-              </span>
-
-              <span
-                aria-live="polite"
-                className={[
-                  'truncate leading-[1.04] font-bold tracking-[-0.034em] tabular-nums',
-                  getHeroFontClass(formattedInput),
-                ].join(' ')}
-                style={{
-                  color:
-                    rawInput === '0'
-                      ? 'var(--ios-label-tertiary)'
-                      : 'var(--ios-label-primary)',
-                }}
-              >
-                {formattedInput}
-              </span>
-            </div>
-          </BentoCard>
-        </section>
-
-        {/* Estado en vivo + Brecha */}
-        <div className="flex shrink-0 items-center justify-between gap-2 px-0.5">
-          <StatusPill
-            tone={statusTone}
-            label={statusLabel}
-            onClick={onOpenRatesSheet}
-            showChevron
-          />
-          {spreadBcvUsdt ? (
-            <button
-              type="button"
-              onClick={onOpenRatesSheet}
-              aria-label={`Ver detalle de brecha BCV/USDT ${spreadBcvUsdt}`}
-              className="ios-press shrink-0 cursor-pointer rounded-full border-0 px-2.5 py-1 text-[11.5px] font-semibold tabular-nums"
-              style={{
-                backgroundColor: 'var(--ios-orange-soft)',
-                color: 'var(--ios-orange)',
-              }}
-            >
-              Brecha BCV/USDT {spreadBcvUsdt}
-            </button>
-          ) : null}
-        </div>
-
-        {/* Contenido dinámico: Skeleton / Offline / Comparador + Lista completa */}
-        {isInitialLoading && !hasAnyRate ? (
-          <RateRowSkeleton count={4} compact />
-        ) : !hasAnyRate ? (
-          <BentoCard
-            variant="solid"
-            radius="lg"
-            className="flex flex-col items-center px-5 py-6 text-center"
-          >
-            <div
-              className="flex h-11 w-11 items-center justify-center rounded-[14px]"
-              style={{
-                backgroundColor: 'var(--ios-red-soft)',
-                color: 'var(--ios-red)',
-              }}
-            >
-              <WifiOff className="h-5 w-5" strokeWidth={2} />
-            </div>
-            <h2 className="ios-headline mt-2.5">Sin conexión a las tasas</h2>
-            <p
-              className="ios-footnote mt-1 max-w-[250px]"
-              style={{ color: 'var(--ios-label-secondary)' }}
-            >
-              Verifica tu conexión e intenta actualizar nuevamente.
-            </p>
-            <IosButton
-              variant="primary"
-              size="sm"
-              onClick={onRefresh}
-              className="mt-3.5"
-            >
-              <RefreshCw
-                className={['h-3.5 w-3.5', isRefreshing ? 'ios-spin' : '']
-                  .filter(Boolean)
-                  .join(' ')}
-              />
-              Reintentar
-            </IosButton>
-          </BentoCard>
-        ) : (
-          <>
-            {/* Perspectiva 1: Comparador cara a cara "¿Qué te conviene?" (BCV vs USDT) */}
-            <ConvenienceComparator
+      {isWideLayout ? (
+        /* Tablets, plegables y teléfonos en horizontal: 2 columnas a pantalla completa */
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(280px,0.94fr)_minmax(310px,1.06fr)] gap-4">
+          <div className="flex min-h-0 flex-col gap-2.5">
+            <SegmentedControl
+              options={directionSegments}
+              value={direction}
+              onChange={onDirectionChange}
+              ariaLabel="Dirección de conversión"
+            />
+            {heroCardNode}
+            <QuickPresetStrip
               direction={direction}
               useEuro={useEuro}
-              amount={numericAmount}
-              rates={rates}
-              locale={settings.locale}
-              decimals={settings.decimals}
-              copiedId={copiedId}
-              onCopy={(id, display, plain) =>
-                void handleCopyComparator(id, display, plain)
-              }
+              bcvRateVes={rates.bcv?.vesPerUnit}
+              currentRaw={rawInput}
+              onSelectPreset={onSelectPreset}
             />
+            {keypadNode}
+          </div>
 
-            {/* Perspectiva 2: Todas las monedas en Grouped Inset List */}
-            <section className="flex flex-col gap-1.5 pt-0.5">
-              <div className="flex items-center justify-between px-1">
-                <span
-                  className="text-[11.5px] font-semibold tracking-wide uppercase"
-                  style={{ color: 'var(--ios-label-secondary)' }}
-                >
-                  Todas las monedas
-                </span>
-                <span
-                  className="text-[11px] font-medium"
-                  style={{ color: 'var(--ios-label-tertiary)' }}
-                >
-                  Toca para copiar
-                </span>
-              </div>
+          <div className="sheet-scroll flex min-h-0 flex-col gap-2.5 pb-1">
+            {statusRowNode}
+            {ratesSectionNode}
+          </div>
+        </div>
+      ) : (
+        /* Teléfonos pequeños, medianos y grandes en vertical: 100% ancho y alto edge-to-edge */
+        <>
+          <SegmentedControl
+            options={directionSegments}
+            value={direction}
+            onChange={onDirectionChange}
+            ariaLabel="Dirección de conversión"
+          />
 
-              <GroupedList aria-label="Todas las monedas y equivalentes">
-                {conversions.map((row, index) => {
-                  const visual = RATE_VISUALS[index];
-                  const Icon = visual.icon;
-                  const isCopied = copiedId === row.key;
-                  const hasMoreBelow =
-                    index < conversions.length - 1 || customRow !== null;
+          <div
+            ref={feedScrollRef}
+            className="sheet-scroll flex min-h-0 flex-1 flex-col gap-2.5 pb-1"
+          >
+            {heroCardNode}
+            {statusRowNode}
+            {ratesSectionNode}
+          </div>
 
-                  return (
-                    <GroupedListRow
-                      key={row.key}
-                      compact
-                      showDivider={hasMoreBelow}
-                      onClick={
-                        row.isUnavailable
-                          ? undefined
-                          : () =>
-                              void handleCopyRow(
-                                row.key,
-                                row.formattedOutput,
-                                row.copyPlainValue,
-                              )
-                      }
-                      ariaLabel={
-                        row.isUnavailable
-                          ? `${visual.title} no disponible`
-                          : `Copiar ${visual.title}: ${row.formattedOutput}`
-                      }
-                      leading={
-                        <div
-                          className="flex h-8 w-8 items-center justify-center rounded-[10px]"
-                          style={{
-                            backgroundColor: visual.tintBg,
-                            color: visual.tintColor,
-                          }}
-                        >
-                          <Icon
-                            className="h-[16px] w-[16px]"
-                            strokeWidth={2.1}
-                          />
-                        </div>
-                      }
-                      title={visual.title}
-                      subtitle={row.subtitle}
-                      trailing={
-                        <div className="flex flex-col items-end">
-                          <span
-                            className="inline-flex items-center gap-1 text-[15px] leading-[1.2] font-semibold tracking-[-0.014em] tabular-nums"
-                            style={{
-                              color: row.isUnavailable
-                                ? 'var(--ios-label-tertiary)'
-                                : isCopied
-                                  ? 'var(--ios-green)'
-                                  : 'var(--ios-label-primary)',
-                            }}
-                          >
-                            {isCopied ? (
-                              <Check className="h-3.5 w-3.5" strokeWidth={2.8} />
-                            ) : null}
-                            {row.formattedOutput}
-                          </span>
-                          <span
-                            className="text-[11.5px] leading-[1.25] font-medium tabular-nums"
-                            style={{ color: 'var(--ios-label-secondary)' }}
-                          >
-                            {row.formattedRate}
-                          </span>
-                        </div>
-                      }
-                    />
-                  );
-                })}
-
-                {customRow ? (
-                  <GroupedListRow
-                    compact
-                    showDivider={false}
-                    onClick={() =>
-                      void handleCopyRow(
-                        'custom',
-                        customRow.formattedOutput,
-                        customRow.copyPlainValue,
-                      )
-                    }
-                    ariaLabel={`Copiar Tasa manual: ${customRow.formattedOutput}`}
-                    leading={
-                      <div
-                        className="flex h-8 w-8 items-center justify-center rounded-[10px]"
-                        style={{
-                          backgroundColor: 'var(--ios-fill-secondary)',
-                          color: 'var(--ios-label-primary)',
-                        }}
-                      >
-                        <SlidersHorizontal
-                          className="h-[15px] w-[15px]"
-                          strokeWidth={2.1}
-                        />
-                      </div>
-                    }
-                    title="Tasa manual"
-                    subtitle="Personalizada"
-                    trailing={
-                      <div className="flex flex-col items-end">
-                        <span
-                          className="inline-flex items-center gap-1 text-[15px] leading-[1.2] font-semibold tracking-[-0.014em] tabular-nums"
-                          style={{
-                            color:
-                              copiedId === 'custom'
-                                ? 'var(--ios-green)'
-                                : 'var(--ios-label-primary)',
-                          }}
-                        >
-                          {copiedId === 'custom' ? (
-                            <Check className="h-3.5 w-3.5" strokeWidth={2.8} />
-                          ) : null}
-                          {customRow.formattedOutput}
-                        </span>
-                        <span
-                          className="text-[11.5px] leading-[1.25] font-medium tabular-nums"
-                          style={{ color: 'var(--ios-label-secondary)' }}
-                        >
-                          {customRow.formattedRate}
-                        </span>
-                      </div>
-                    }
-                  />
-                ) : null}
-              </GroupedList>
-            </section>
-          </>
-        )}
-      </div>
-
-      {/* Teclado numérico integrado estilo calculadora iOS */}
-      <NumericKeypad
-        locale={settings.locale}
-        swapCount={swapCount}
-        swapLabel={swapPairLabel}
-        justCopiedPrimary={justCopiedPrimary}
-        canCopyPrimary={primaryRow !== null && numericAmount > 0}
-        onDigit={onDigit}
-        onDoubleZero={onDoubleZero}
-        onDecimal={onDecimal}
-        onBackspace={onBackspace}
-        onClear={onClear}
-        onSwap={onSwap}
-        onCopyPrimary={() => void handleCopyPrimary()}
-      />
+          <AnimatePresence mode="wait" initial={false}>
+            {keypadOpen ? (
+              <NumericKeypad
+                key="keypad-panel"
+                locale={settings.locale}
+                swapCount={swapCount}
+                swapLabel={swapPairLabel}
+                justCopiedPrimary={justCopiedPrimary}
+                canCopyPrimary={primaryRow !== null && numericAmount > 0}
+                expanded={false}
+                collapsible
+                onDismiss={onCloseKeypad}
+                onDigit={onDigit}
+                onDoubleZero={onDoubleZero}
+                onDecimal={onDecimal}
+                onBackspace={onBackspace}
+                onClear={onClear}
+                onSwap={onSwap}
+                onCopyPrimary={() => void handleCopyPrimary()}
+              />
+            ) : (
+              <ThumbActionDock
+                key="thumb-dock"
+                direction={direction}
+                useEuro={useEuro}
+                bcvRateVes={rates.bcv?.vesPerUnit}
+                currentRaw={rawInput}
+                swapCount={swapCount}
+                swapLabel={swapPairLabel}
+                justCopiedPrimary={justCopiedPrimary}
+                canCopyPrimary={primaryRow !== null && numericAmount > 0}
+                onSelectPreset={onSelectPreset}
+                onOpenKeypad={onOpenKeypad}
+                onSwap={onSwap}
+                onCopyPrimary={() => void handleCopyPrimary()}
+              />
+            )}
+          </AnimatePresence>
+        </>
+      )}
 
       {/* Bottom Sheets iOS arrastrables con grabber gris */}
       <RatesDetailSheet

@@ -31,12 +31,13 @@ export function IosBottomSheet({
           }}
         />
         <Drawer.Content
-          className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[86dvh] w-full max-w-[430px] flex-col rounded-t-[26px] outline-none"
+          className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[86dvh] w-full flex-col rounded-t-[26px] outline-none md:max-w-[560px]"
           style={{
             backgroundColor: 'var(--ios-bg-grouped)',
             borderTop: '1px solid var(--ios-glass-border)',
             boxShadow: '0 -12px 40px -10px rgba(0, 0, 0, 0.35)',
-            paddingBottom: 'max(20px, env(safe-area-inset-bottom, 0px))',
+            paddingBottom:
+              'calc(20px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))',
           }}
         >
           {/* Classic iOS Grabber */}

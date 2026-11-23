@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowUpDown, Check, Copy, Delete } from 'lucide-react';
+import { ArrowUpDown, Check, ChevronDown, Copy, Delete } from 'lucide-react';
 import type { NumberLocale } from '../../types/currency';
 import { getSeparators } from '../../utils/converter';
 
@@ -10,6 +10,9 @@ export interface NumericKeypadProps {
   swapLabel: string;
   justCopiedPrimary: boolean;
   canCopyPrimary: boolean;
+  expanded?: boolean;
+  collapsible?: boolean;
+  onDismiss?: () => void;
   onDigit: (digit: string) => void;
   onDoubleZero: () => void;
   onDecimal: () => void;
@@ -19,15 +22,15 @@ export interface NumericKeypadProps {
   onCopyPrimary: () => void;
 }
 
-const KEY_BASE =
-  'flex h-[clamp(44px,6.1dvh,54px)] w-full cursor-pointer items-center justify-center rounded-[15px] text-[21px] font-medium tabular-nums select-none';
-
 export function NumericKeypad({
   locale = 'es-VE',
   swapCount,
   swapLabel,
   justCopiedPrimary,
   canCopyPrimary,
+  expanded = false,
+  collapsible = false,
+  onDismiss,
   onDigit,
   onDoubleZero,
   onDecimal,
@@ -38,6 +41,10 @@ export function NumericKeypad({
 }: NumericKeypadProps) {
   const shouldReduceMotion = useReducedMotion();
   const { decimal } = getSeparators(locale);
+
+  const KEY_BASE = expanded
+    ? 'flex h-full min-h-[42px] max-h-[76px] w-full cursor-pointer items-center justify-center rounded-[15px] text-[clamp(19px,2.8dvh,24px)] font-medium tabular-nums select-none'
+    : 'flex h-[clamp(44px,6.1dvh,56px)] w-full cursor-pointer items-center justify-center rounded-[15px] text-[clamp(19px,2.5dvh,22px)] font-medium tabular-nums select-none';
 
   // Mantener presionado Borrar (420ms) limpia todo el monto
   const longPressTimerRef = useRef<number | null>(null);
@@ -68,10 +75,14 @@ export function NumericKeypad({
     onBackspace();
   };
 
-  return (
-    <section
-      aria-label="Teclado numérico"
-      className="grid grid-cols-4 gap-2 pt-0.5"
+  const grid = (
+    <div
+      className={[
+        'grid grid-cols-4 gap-2',
+        expanded ? 'min-h-0 flex-1 grid-rows-4' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
     >
       {/* Fila 1: 7 8 9 ⌫ */}
       {(['7', '8', '9'] as const).map((digit) => (
@@ -195,6 +206,70 @@ export function NumericKeypad({
           <Copy className="h-[19px] w-[19px]" strokeWidth={2.1} />
         )}
       </button>
-    </section>
+    </div>
+  );
+
+  if (!collapsible) {
+    return (
+      <section
+        aria-label="Teclado numérico"
+        className={expanded ? 'flex min-h-0 flex-1 flex-col pt-0.5' : 'pt-0.5'}
+      >
+        {grid}
+      </section>
+    );
+  }
+
+  return (
+    <motion.section
+      aria-label="Teclado numérico"
+      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 28 }}
+      animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+      exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 28 }}
+      transition={
+        shouldReduceMotion
+          ? { duration: 0.14 }
+          : { type: 'spring', duration: 0.32, bounce: 0.04 }
+      }
+      className="ios-glass-elevated shrink-0 rounded-[22px] px-2.5 pt-2 pb-2.5"
+    >
+      {/* Barra superior estilo accesorio de teclado iOS (bajar o pulsar Listo) */}
+      <div className="mb-2 flex items-center justify-between px-1">
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="Ocultar teclado"
+          className="ios-press inline-flex cursor-pointer items-center gap-1 rounded-full border-0 px-2 py-0.5 text-[12px] font-medium"
+          style={{
+            backgroundColor: 'var(--ios-fill-tertiary)',
+            color: 'var(--ios-label-secondary)',
+          }}
+        >
+          <ChevronDown className="h-3.5 w-3.5" strokeWidth={2.4} />
+          <span>Ocultar</span>
+        </button>
+
+        <span
+          aria-hidden="true"
+          className="h-[4px] w-[34px] rounded-full"
+          style={{ backgroundColor: 'var(--ios-fill-primary)' }}
+        />
+
+        <button
+          type="button"
+          onClick={onDismiss}
+          aria-label="Finalizar edición de monto"
+          className="ios-press cursor-pointer rounded-full border-0 px-3 py-0.5 text-[13px] font-bold"
+          style={{
+            backgroundColor: 'var(--ios-blue-soft)',
+            color: 'var(--ios-blue)',
+          }}
+        >
+          Listo
+        </button>
+      </div>
+
+      {grid}
+    </motion.section>
   );
 }

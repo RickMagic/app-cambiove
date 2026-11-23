@@ -9,10 +9,13 @@ const config: CapacitorConfig = {
     backgroundColor: '#000000',
   },
   plugins: {
+    SystemBars: {
+      insetsHandling: 'css',
+      initialViewportFitValueHint: 'cover',
+    },
     StatusBar: {
-      overlaysWebView: false,
+      overlaysWebView: true,
       style: 'DARK',
-      backgroundColor: '#000000',
     },
   },
 };

@@ -1,26 +1,29 @@
 # CambioVE
 
-Conversor minimalista de monedas venezolanas (**Bolívares, Dólar BCV, USDT Binance P2P, Dólar Paralelo y Euro BCV**) con diseño inspirado en **iOS Human Interface Guidelines (HIG)**, modo claro (`#F2F2F7`) y modo oscuro **OLED puro** (`#000000`), empaquetado como **APK Android** con Capacitor.
+Conversor minimalista de monedas venezolanas (**Bolívares, Dólar BCV, USDT Binance P2P, Dólar Paralelo y Euro BCV**) con diseño inspirado en **iOS Human Interface Guidelines (HIG)**, modo claro (`#F2F2F7`) y modo oscuro **OLED puro** (`#000000`), empaquetado como **APK Android** con Capacitor 8.
 
-## Características (Fases 1 – 6)
+## Características (`v1.0.0`)
 
-- **Diseño estilo iOS HIG:** Tarjetas Bento con *Glassmorphism* (`backdrop-filter: blur()`), listas agrupadas *inset*, tipografía SF Pro / Inter local con `tabular-nums`, *iOS Segmented Control* con píldora deslizante *spring* y tema **Auto / Claro / OLED**.
+- **Diseño estilo iOS HIG & Pantalla Completa Real:**
+  - Tarjetas Bento con *Glassmorphism* (`backdrop-filter: blur(20px) saturate(180%)`), listas agrupadas *inset*, tipografía SF Pro / Inter local con `tabular-nums`, *iOS Segmented Control* con animación *spring* y tema **Auto / Claro / OLED**.
+  - Adaptación automática *edge-to-edge* (detrás de cámara/notch y barra de gestos) para teléfonos pequeños, medianos, grandes, orientación horizontal y tablets (vista automática en 2 columnas desde `680px`).
 - **Tasas en tiempo real + Caché Offline:**
   - **Dólar BCV, Dólar Paralelo y Euro BCV** desde [`ve.dolarapi.com`](https://github.com/enzonotario/dolarapi.com).
   - **USDT (Binance P2P)** desde CriptoYa (incluyendo Compra/Venta).
   - Caché local persistente para apertura instantánea y uso sin conexión.
 - **Modelo «¿Qué me conviene?» + Todas las monedas:**
-  - Dirección directa **`Dólares → Bs`** / **`Bolívares → $`** (con opción rápida **`Usar €`**).
+  - Dirección directa **`Dólares → Bs`** / **`Bolívares → $`** (con botón rápido **`Usar €`**).
+  - Valores de referencia inmediatos al entrar (`1` en divisas, tasa BCV del momento en Bolívares).
   - Comparador cara a cara **`BCV Oficial` vs `USDT P2P`** con tarjeta de veredicto que calcula cuántos USDT necesitas y cuánto ahorras.
-  - Lista agrupada completa de todas las monedas justo debajo, tocable para copiar.
-  - Teclado numérico integrado `4×4` estilo calculadora iOS siempre fijo abajo (`100dvh`).
+  - Lista agrupada completa de todas las monedas justo debajo, tocable para copiar con confirmación flotante.
+- **Gráfica interactiva de tendencia (`7D / 30D`):**
+  - Curva interactiva estilo *Apple Bolsa* para **`BCV`**, **`USDT`** y **`Paralelo`** (`ve.dolarapi.com` históricos + `api.yadio.io` P2P) con variación porcentual, mínimo/máximo y deslizamiento táctil por día.
+- **Teclado propio deslizable + Accesos rápidos del pulgar:**
+  - Píldoras de montos frecuentes (`$1 · $5 · $10 · $20 · $50 · $100` / `1$ BCV · 1k · 5k · 10k · 50k · 100k`) y barra inferior en vidrio esmerilado (`Escribir monto`, `⇄`, `Copiar`).
+  - Al tocar el monto o **`Escribir monto`**, sube el **teclado numérico `4×4` propio de la app** sin abrir el teclado del sistema de Android.
 - **Bottom Sheets arrastrables y Háptica Nativa:**
-  - **Detalle de tasas:** brechas porcentuales y en bolívares, fuentes en vivo y **tasa personalizada manual**.
+  - **Detalle de tasas:** brechas porcentuales y en bolívares, fuentes en vivo, Compra/Venta P2P y **tasa personalizada manual**.
   - **Ajustes:** tema (`Auto / Claro / OLED`), separadores (`1.234,56` vs `1,234.56`), precisión (`2` o `4` decimales) y vibración háptica nativa (`@capacitor/haptics`).
-- **Empaquetado Android APK (Capacitor 8):**
-  - Barra de estado nativa sincronizada con el tema Claro/OLED (`@capacitor/status-bar`).
-  - Ícono adaptativo vectorial y Splash Screen nativo (Claro `#F2F2F7` / OLED `#000000`).
-  - Seguridad HTTPS (`usesCleartextTraffic="false"`).
 
 ## Desarrollo local
 

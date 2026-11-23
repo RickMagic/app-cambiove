@@ -52,3 +52,13 @@ export type {
   ComparatorCopyId,
   ConvenienceComparatorProps,
 } from './ios/ConvenienceComparator';
+
+export { RateTrendCard } from './ios/RateTrendCard';
+export type { RateTrendCardProps } from './ios/RateTrendCard';
+
+export { QuickPresetStrip, ThumbActionDock } from './ios/ThumbActionDock';
+export type {
+  QuickPresetItem,
+  QuickPresetStripProps,
+  ThumbActionDockProps,
+} from './ios/ThumbActionDock';

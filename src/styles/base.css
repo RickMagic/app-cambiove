@@ -19,7 +19,8 @@ html {
 html,
 body,
 #root {
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   height: 100dvh;
   margin: 0;
   padding: 0;
@@ -219,12 +220,24 @@ a,
   }
 }
 
-/* Safe area container for 100dvh APK shell */
+/* Safe area container adaptativo edge-to-edge (teléfonos pequeños, grandes y tablets) */
 .safe-shell {
-  padding-top: max(12px, env(safe-area-inset-top, 0px));
-  padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: calc(
+    clamp(8px, 1.3dvh, 18px) +
+      var(--safe-area-inset-top, env(safe-area-inset-top, 0px))
+  );
+  padding-bottom: calc(
+    clamp(10px, 1.4dvh, 18px) +
+      var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))
+  );
+  padding-left: calc(
+    clamp(14px, 3.8vw, 28px) +
+      var(--safe-area-inset-left, env(safe-area-inset-left, 0px))
+  );
+  padding-right: calc(
+    clamp(14px, 3.8vw, 28px) +
+      var(--safe-area-inset-right, env(safe-area-inset-right, 0px))
+  );
 }
 
 .sheet-scroll {
@@ -262,6 +275,21 @@ a,
 
 .ios-spin {
   animation: iosSpin 750ms linear infinite;
+}
+
+@keyframes iosCaretBlink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.ios-caret {
+  animation: iosCaretBlink 1.05s ease-in-out infinite;
 }
 
 /* Accessibility: Reduced Transparency, High Contrast, Reduced Motion */
@@ -303,7 +331,8 @@ a,
     transform: none;
   }
   .ios-skeleton,
-  .ios-spin {
+  .ios-spin,
+  .ios-caret {
     animation: none;
   }
 }

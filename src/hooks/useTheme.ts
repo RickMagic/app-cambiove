@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import type { ThemePreference } from '../types/currency';
 
@@ -26,16 +26,18 @@ function getSystemTheme(): ResolvedTheme {
     : 'light';
 }
 
-function syncNativeStatusBar(resolved: ResolvedTheme) {
+function syncNativeSystemBars(resolved: ResolvedTheme) {
   try {
     if (!Capacitor.isNativePlatform()) return;
     const isDark = resolved === 'dark';
-    void StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
-    void StatusBar.setBackgroundColor({
-      color: isDark ? '#000000' : '#F2F2F7',
-    }).catch(() => {});
+
+    // Mantener pantalla completa edge-to-edge y ajustar contraste de iconos en barra superior e inferior
+    void StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
     void StatusBar.setStyle({
       style: isDark ? Style.Dark : Style.Light,
+    }).catch(() => {});
+    void SystemBars.setStyle({
+      style: isDark ? SystemBarsStyle.Dark : SystemBarsStyle.Light,
     }).catch(() => {});
   } catch {
     // Ignorar en navegador web
@@ -67,7 +69,7 @@ function applyThemeToDocument(
   }
   meta.setAttribute('content', themeColor);
 
-  syncNativeStatusBar(resolved);
+  syncNativeSystemBars(resolved);
 }
 
 export function useTheme() {

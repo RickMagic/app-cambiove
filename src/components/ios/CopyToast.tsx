@@ -13,7 +13,9 @@ export function CopyToast({ message }: CopyToastProps) {
       aria-live="polite"
       aria-atomic="true"
       className="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4"
-      style={{ top: 'max(14px, env(safe-area-inset-top, 0px))' }}
+      style={{
+        top: 'calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)))',
+      }}
     >
       <AnimatePresence>
         {message ? (

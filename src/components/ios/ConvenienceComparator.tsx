@@ -93,7 +93,7 @@ export function ConvenienceComparator({
       if (savedForeign > 0.005) {
         verdictTitle = useEuro
           ? 'Pagando € BCV con USDT'
-          : 'Te conviene pagar BCV con USDT';
+          : 'Conviene pagar BCV con USDT';
         verdictDetail = `Gastas ${formatAmount(usdtNeeded, locale, 2)} USDT · ahorras ${foreignSymbol} ${formatAmount(savedForeign, locale, 2)} (${formatAmount(savedPct, locale, 1)}%)`;
       } else {
         verdictTitle = 'Equivalente en USDT para pagar BCV';

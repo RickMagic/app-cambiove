@@ -136,6 +136,15 @@ export function useConverter({
     setIsAutoDefault(false);
   }, []);
 
+  const setPresetAmount = useCallback(
+    (nextRaw: string, markAutoDefault: boolean = false) => {
+      setRawInput(nextRaw);
+      setIsPristine(true);
+      setIsAutoDefault(markAutoDefault);
+    },
+    [],
+  );
+
   const selectCurrency = useCallback(
     (next: InputCurrency) => {
       setCurrency(next);
@@ -266,6 +275,7 @@ export function useConverter({
     appendDecimal,
     backspace,
     clear,
+    setPresetAmount,
     selectCurrency,
     setDirection,
     toggleEuroMode,
