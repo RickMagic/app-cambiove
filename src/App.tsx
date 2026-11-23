@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import {
   BentoCard,
+  ConvenienceComparator,
   CopyToast,
   GroupedList,
   GroupedListRow,
@@ -24,11 +25,11 @@ import {
   StatusPill,
   ThemeToggleButton,
 } from './components';
-import type { SegmentOption } from './components';
+import type { ComparatorCopyId, SegmentOption } from './components';
 import { useConverter, useRates, useSettings, useTheme } from './hooks';
+import type { ConversionDirection } from './hooks';
 import type {
   DisplayRateKey,
-  InputCurrency,
   NumberLocale,
   RateKey,
   ThemePreference,
@@ -46,13 +47,6 @@ import {
   hapticSuccess,
   hapticTap,
 } from './utils/haptics';
-
-const CURRENCY_SEGMENTS: readonly SegmentOption<InputCurrency>[] = [
-  { value: 'VES', label: 'Bolívares' },
-  { value: 'USD', label: 'Dólares' },
-  { value: 'USDT', label: 'USDT' },
-  { value: 'EUR', label: 'Euros' },
-];
 
 interface RateRowVisual {
   key: RateKey;
@@ -146,7 +140,8 @@ export function App() {
 
   const {
     currency,
-    lastForeign,
+    direction,
+    useEuro,
     rawInput,
     numericAmount,
     swapCount,
@@ -155,12 +150,13 @@ export function App() {
     appendDecimal,
     backspace,
     clear,
-    selectCurrency,
+    setDirection,
+    toggleEuroMode,
     swapCurrency,
   } = converter;
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [copiedRowKey, setCopiedRowKey] = useState<DisplayRateKey | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [justCopiedPrimary, setJustCopiedPrimary] = useState<boolean>(false);
 
   const toastTimerRef = useRef<number | null>(null);
@@ -178,14 +174,10 @@ export function App() {
   }, []);
 
   const showCopyFeedback = useCallback(
-    (
-      displayText: string,
-      rowKey: DisplayRateKey | null,
-      isPrimary: boolean,
-    ) => {
+    (displayText: string, itemId: string | null, isPrimary: boolean) => {
       hapticSuccess(settings.hapticsEnabled);
       setToastMessage(`Copiado · ${displayText}`);
-      setCopiedRowKey(rowKey);
+      setCopiedId(itemId);
       setJustCopiedPrimary(isPrimary);
 
       if (toastTimerRef.current !== null) {
@@ -200,11 +192,27 @@ export function App() {
       }, 1800);
 
       copyResetTimerRef.current = window.setTimeout(() => {
-        setCopiedRowKey(null);
+        setCopiedId(null);
         setJustCopiedPrimary(false);
       }, 1500);
     },
     [settings.hapticsEnabled],
+  );
+
+  const directionSegments = useMemo<
+    readonly SegmentOption<ConversionDirection>[]
+  >(
+    () => [
+      {
+        value: 'FOREIGN_TO_VES',
+        label: useEuro ? 'Euros → Bs' : 'Dólares → Bs',
+      },
+      {
+        value: 'VES_TO_FOREIGN',
+        label: useEuro ? 'Bolívares → €' : 'Bolívares → $',
+      },
+    ],
+    [useEuro],
   );
 
   const activeMeta = CURRENCY_META[currency];
@@ -296,6 +304,17 @@ export function App() {
     [showCopyFeedback],
   );
 
+  const handleCopyComparator = useCallback(
+    async (id: ComparatorCopyId, displayText: string, plainValue: string) => {
+      if (!plainValue) return;
+      const ok = await copyToClipboard(plainValue);
+      if (ok) {
+        showCopyFeedback(displayText, id, false);
+      }
+    },
+    [showCopyFeedback],
+  );
+
   const handleCopyPrimary = useCallback(async () => {
     if (!primaryRow || !primaryRow.copyPlainValue) return;
     const ok = await copyToClipboard(primaryRow.copyPlainValue);
@@ -333,13 +352,18 @@ export function App() {
     clear();
   }, [clear, settings.hapticsEnabled]);
 
-  const onSelectCurrency = useCallback(
-    (next: InputCurrency) => {
+  const onDirectionChange = useCallback(
+    (next: ConversionDirection) => {
       hapticSelection(settings.hapticsEnabled);
-      selectCurrency(next);
+      setDirection(next);
     },
-    [selectCurrency, settings.hapticsEnabled],
+    [setDirection, settings.hapticsEnabled],
   );
+
+  const onToggleEuro = useCallback(() => {
+    hapticSelection(settings.hapticsEnabled);
+    toggleEuroMode();
+  }, [settings.hapticsEnabled, toggleEuroMode]);
 
   const onSwap = useCallback(() => {
     hapticMedium(settings.hapticsEnabled);
@@ -411,9 +435,16 @@ export function App() {
   );
 
   const swapPairLabel =
-    currency === 'VES'
-      ? `Bs ↔ ${CURRENCY_META[lastForeign].shortName}`
-      : `${activeMeta.shortName} ↔ Bs`;
+    direction === 'VES_TO_FOREIGN'
+      ? `Bs ↔ ${useEuro ? '€' : '$'}`
+      : `${useEuro ? '€' : '$'} ↔ Bs`;
+
+  const heroTitle =
+    direction === 'VES_TO_FOREIGN'
+      ? 'Monto en Bolívares'
+      : useEuro
+        ? 'Monto en Euros'
+        : 'Monto en Dólares';
 
   return (
     <main className="safe-shell relative mx-auto flex h-full w-full max-w-[430px] flex-col gap-2.5">
@@ -452,18 +483,18 @@ export function App() {
         </div>
       </header>
 
-      {/* iOS Segmented Control con píldora deslizante spring */}
+      {/* iOS Segmented Control de Dirección directa */}
       <SegmentedControl
-        options={CURRENCY_SEGMENTS}
-        value={currency}
-        onChange={onSelectCurrency}
-        ariaLabel="Moneda de entrada"
+        options={directionSegments}
+        value={direction}
+        onChange={onDirectionChange}
+        ariaLabel="Dirección de conversión"
       />
 
-      {/* Área superior flexible (Hero Frosted Glass + Lista Agrupada) */}
-      <div className="sheet-scroll flex min-h-0 flex-1 flex-col gap-2.5">
+      {/* Zona central deslizable con ambas perspectivas (Comparador + Lista completa) */}
+      <div className="sheet-scroll flex min-h-0 flex-1 flex-col gap-2.5 pb-1">
         {/* Hero Frosted Glass Bento Card */}
-        <section className="relative overflow-hidden rounded-[22px]">
+        <section className="relative shrink-0 overflow-hidden rounded-[22px]">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 rounded-[22px] opacity-90 blur-2xl"
@@ -476,40 +507,62 @@ export function App() {
           <BentoCard
             variant="glass"
             radius="lg"
-            className="relative px-4 pt-3 pb-3.5"
+            className="relative px-4 pt-2.5 pb-3"
           >
             <div className="flex items-center justify-between gap-2">
               <span
                 className="ios-footnote truncate"
                 style={{ color: 'var(--ios-label-secondary)' }}
               >
-                {activeMeta.name}
+                {heroTitle}
               </span>
 
-              <button
-                type="button"
-                onClick={onSwap}
-                aria-label={`Intercambiar ${swapPairLabel}`}
-                className="ios-press inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border-0 px-2.5 py-0.5 text-[11.5px] font-semibold tracking-tight tabular-nums"
-                style={{
-                  backgroundColor: 'var(--ios-blue-soft)',
-                  color: 'var(--ios-blue)',
-                }}
-              >
-                <ArrowLeftRight className="h-3 w-3" strokeWidth={2.3} />
-                <span>{swapPairLabel}</span>
-              </button>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {direction === 'FOREIGN_TO_VES' ? (
+                  <button
+                    type="button"
+                    onClick={onToggleEuro}
+                    aria-label={useEuro ? 'Cambiar a Dólares' : 'Cambiar a Euros'}
+                    className="ios-press cursor-pointer rounded-full border-0 px-2.5 py-0.5 text-[11.5px] font-semibold"
+                    style={
+                      useEuro
+                        ? {
+                            backgroundColor: 'var(--ios-indigo-soft)',
+                            color: 'var(--ios-indigo)',
+                          }
+                        : {
+                            backgroundColor: 'var(--ios-fill-tertiary)',
+                            color: 'var(--ios-label-secondary)',
+                          }
+                    }
+                  >
+                    {useEuro ? 'Usar $' : 'Usar €'}
+                  </button>
+                ) : null}
+
+                <button
+                  type="button"
+                  onClick={onSwap}
+                  aria-label={`Intercambiar ${swapPairLabel}`}
+                  className="ios-press inline-flex cursor-pointer items-center gap-1 rounded-full border-0 px-2.5 py-0.5 text-[11.5px] font-semibold tracking-tight tabular-nums"
+                  style={{
+                    backgroundColor: 'var(--ios-blue-soft)',
+                    color: 'var(--ios-blue)',
+                  }}
+                >
+                  <ArrowLeftRight className="h-3 w-3" strokeWidth={2.3} />
+                  <span>{swapPairLabel}</span>
+                </button>
+              </div>
             </div>
 
-            <div className="mt-1.5 flex min-h-[46px] items-baseline gap-2">
-              {activeMeta.symbol !== 'USDT' ? (
-                <span
-                  className="text-[22px] font-semibold tracking-tight"
-                  style={{ color: 'var(--ios-label-secondary)' }}
-                >
-                  {activeMeta.symbol}
-                </span>
-              ) : null}
+            <div className="mt-1 flex min-h-[44px] items-baseline gap-2">
+              <span
+                className="text-[22px] font-semibold tracking-tight"
+                style={{ color: 'var(--ios-label-secondary)' }}
+              >
+                {activeMeta.symbol}
+              </span>
 
               <span
                 aria-live="polite"
@@ -526,210 +579,237 @@ export function App() {
               >
                 {formattedInput}
               </span>
-
-              {activeMeta.symbol === 'USDT' ? (
-                <span
-                  className="text-[15px] font-semibold"
-                  style={{ color: 'var(--ios-label-secondary)' }}
-                >
-                  USDT
-                </span>
-              ) : null}
             </div>
           </BentoCard>
         </section>
 
-        {/* Estado en vivo + Brecha (abren Bottom Sheet de Detalle) + Lista Agrupada */}
-        <section className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between gap-2 px-0.5">
-            <StatusPill
-              tone={statusTone}
-              label={statusLabel}
+        {/* Estado en vivo + Brecha */}
+        <div className="flex shrink-0 items-center justify-between gap-2 px-0.5">
+          <StatusPill
+            tone={statusTone}
+            label={statusLabel}
+            onClick={onOpenRatesSheet}
+            showChevron
+          />
+          {spreadBcvUsdt ? (
+            <button
+              type="button"
               onClick={onOpenRatesSheet}
-              showChevron
-            />
-            {spreadBcvUsdt ? (
-              <button
-                type="button"
-                onClick={onOpenRatesSheet}
-                aria-label={`Ver detalle de brecha BCV/USDT ${spreadBcvUsdt}`}
-                className="ios-press shrink-0 cursor-pointer rounded-full border-0 px-2.5 py-1 text-[11.5px] font-semibold tabular-nums"
-                style={{
-                  backgroundColor: 'var(--ios-orange-soft)',
-                  color: 'var(--ios-orange)',
-                }}
-              >
-                Brecha BCV/USDT {spreadBcvUsdt}
-              </button>
-            ) : null}
-          </div>
-
-          {isInitialLoading && !hasAnyRate ? (
-            <RateRowSkeleton count={4} compact />
-          ) : !hasAnyRate ? (
-            <BentoCard
-              variant="solid"
-              radius="lg"
-              className="flex flex-col items-center px-5 py-6 text-center"
+              aria-label={`Ver detalle de brecha BCV/USDT ${spreadBcvUsdt}`}
+              className="ios-press shrink-0 cursor-pointer rounded-full border-0 px-2.5 py-1 text-[11.5px] font-semibold tabular-nums"
+              style={{
+                backgroundColor: 'var(--ios-orange-soft)',
+                color: 'var(--ios-orange)',
+              }}
             >
-              <div
-                className="flex h-11 w-11 items-center justify-center rounded-[14px]"
-                style={{
-                  backgroundColor: 'var(--ios-red-soft)',
-                  color: 'var(--ios-red)',
-                }}
-              >
-                <WifiOff className="h-5 w-5" strokeWidth={2} />
-              </div>
-              <h2 className="ios-headline mt-2.5">Sin conexión a las tasas</h2>
-              <p
-                className="ios-footnote mt-1 max-w-[250px]"
-                style={{ color: 'var(--ios-label-secondary)' }}
-              >
-                Verifica tu conexión e intenta actualizar nuevamente.
-              </p>
-              <IosButton
-                variant="primary"
-                size="sm"
-                onClick={onRefresh}
-                className="mt-3.5"
-              >
-                <RefreshCw
-                  className={['h-3.5 w-3.5', isRefreshing ? 'ios-spin' : '']
-                    .filter(Boolean)
-                    .join(' ')}
-                />
-                Reintentar
-              </IosButton>
-            </BentoCard>
-          ) : (
-            <GroupedList aria-label="Equivalentes con tasas reales (toca una fila para copiar)">
-              {conversions.map((row, index) => {
-                const visual = RATE_VISUALS[index];
-                const Icon = visual.icon;
-                const isCopied = copiedRowKey === row.key;
-                const hasMoreBelow =
-                  index < conversions.length - 1 || customRow !== null;
+              Brecha BCV/USDT {spreadBcvUsdt}
+            </button>
+          ) : null}
+        </div>
 
-                return (
+        {/* Contenido dinámico: Skeleton / Offline / Comparador + Lista completa */}
+        {isInitialLoading && !hasAnyRate ? (
+          <RateRowSkeleton count={4} compact />
+        ) : !hasAnyRate ? (
+          <BentoCard
+            variant="solid"
+            radius="lg"
+            className="flex flex-col items-center px-5 py-6 text-center"
+          >
+            <div
+              className="flex h-11 w-11 items-center justify-center rounded-[14px]"
+              style={{
+                backgroundColor: 'var(--ios-red-soft)',
+                color: 'var(--ios-red)',
+              }}
+            >
+              <WifiOff className="h-5 w-5" strokeWidth={2} />
+            </div>
+            <h2 className="ios-headline mt-2.5">Sin conexión a las tasas</h2>
+            <p
+              className="ios-footnote mt-1 max-w-[250px]"
+              style={{ color: 'var(--ios-label-secondary)' }}
+            >
+              Verifica tu conexión e intenta actualizar nuevamente.
+            </p>
+            <IosButton
+              variant="primary"
+              size="sm"
+              onClick={onRefresh}
+              className="mt-3.5"
+            >
+              <RefreshCw
+                className={['h-3.5 w-3.5', isRefreshing ? 'ios-spin' : '']
+                  .filter(Boolean)
+                  .join(' ')}
+              />
+              Reintentar
+            </IosButton>
+          </BentoCard>
+        ) : (
+          <>
+            {/* Perspectiva 1: Comparador cara a cara "¿Qué te conviene?" (BCV vs USDT) */}
+            <ConvenienceComparator
+              direction={direction}
+              useEuro={useEuro}
+              amount={numericAmount}
+              rates={rates}
+              locale={settings.locale}
+              decimals={settings.decimals}
+              copiedId={copiedId}
+              onCopy={(id, display, plain) =>
+                void handleCopyComparator(id, display, plain)
+              }
+            />
+
+            {/* Perspectiva 2: Todas las monedas en Grouped Inset List */}
+            <section className="flex flex-col gap-1.5 pt-0.5">
+              <div className="flex items-center justify-between px-1">
+                <span
+                  className="text-[11.5px] font-semibold tracking-wide uppercase"
+                  style={{ color: 'var(--ios-label-secondary)' }}
+                >
+                  Todas las monedas
+                </span>
+                <span
+                  className="text-[11px] font-medium"
+                  style={{ color: 'var(--ios-label-tertiary)' }}
+                >
+                  Toca para copiar
+                </span>
+              </div>
+
+              <GroupedList aria-label="Todas las monedas y equivalentes">
+                {conversions.map((row, index) => {
+                  const visual = RATE_VISUALS[index];
+                  const Icon = visual.icon;
+                  const isCopied = copiedId === row.key;
+                  const hasMoreBelow =
+                    index < conversions.length - 1 || customRow !== null;
+
+                  return (
+                    <GroupedListRow
+                      key={row.key}
+                      compact
+                      showDivider={hasMoreBelow}
+                      onClick={
+                        row.isUnavailable
+                          ? undefined
+                          : () =>
+                              void handleCopyRow(
+                                row.key,
+                                row.formattedOutput,
+                                row.copyPlainValue,
+                              )
+                      }
+                      ariaLabel={
+                        row.isUnavailable
+                          ? `${visual.title} no disponible`
+                          : `Copiar ${visual.title}: ${row.formattedOutput}`
+                      }
+                      leading={
+                        <div
+                          className="flex h-8 w-8 items-center justify-center rounded-[10px]"
+                          style={{
+                            backgroundColor: visual.tintBg,
+                            color: visual.tintColor,
+                          }}
+                        >
+                          <Icon
+                            className="h-[16px] w-[16px]"
+                            strokeWidth={2.1}
+                          />
+                        </div>
+                      }
+                      title={visual.title}
+                      subtitle={row.subtitle}
+                      trailing={
+                        <div className="flex flex-col items-end">
+                          <span
+                            className="inline-flex items-center gap-1 text-[15px] leading-[1.2] font-semibold tracking-[-0.014em] tabular-nums"
+                            style={{
+                              color: row.isUnavailable
+                                ? 'var(--ios-label-tertiary)'
+                                : isCopied
+                                  ? 'var(--ios-green)'
+                                  : 'var(--ios-label-primary)',
+                            }}
+                          >
+                            {isCopied ? (
+                              <Check className="h-3.5 w-3.5" strokeWidth={2.8} />
+                            ) : null}
+                            {row.formattedOutput}
+                          </span>
+                          <span
+                            className="text-[11.5px] leading-[1.25] font-medium tabular-nums"
+                            style={{ color: 'var(--ios-label-secondary)' }}
+                          >
+                            {row.formattedRate}
+                          </span>
+                        </div>
+                      }
+                    />
+                  );
+                })}
+
+                {customRow ? (
                   <GroupedListRow
-                    key={row.key}
                     compact
-                    showDivider={hasMoreBelow}
-                    onClick={
-                      row.isUnavailable
-                        ? undefined
-                        : () =>
-                            void handleCopyRow(
-                              row.key,
-                              row.formattedOutput,
-                              row.copyPlainValue,
-                            )
+                    showDivider={false}
+                    onClick={() =>
+                      void handleCopyRow(
+                        'custom',
+                        customRow.formattedOutput,
+                        customRow.copyPlainValue,
+                      )
                     }
-                    ariaLabel={
-                      row.isUnavailable
-                        ? `${visual.title} no disponible`
-                        : `Copiar ${visual.title}: ${row.formattedOutput}`
-                    }
+                    ariaLabel={`Copiar Tasa manual: ${customRow.formattedOutput}`}
                     leading={
                       <div
                         className="flex h-8 w-8 items-center justify-center rounded-[10px]"
                         style={{
-                          backgroundColor: visual.tintBg,
-                          color: visual.tintColor,
+                          backgroundColor: 'var(--ios-fill-secondary)',
+                          color: 'var(--ios-label-primary)',
                         }}
                       >
-                        <Icon className="h-[16px] w-[16px]" strokeWidth={2.1} />
+                        <SlidersHorizontal
+                          className="h-[15px] w-[15px]"
+                          strokeWidth={2.1}
+                        />
                       </div>
                     }
-                    title={visual.title}
-                    subtitle={row.subtitle}
+                    title="Tasa manual"
+                    subtitle="Personalizada"
                     trailing={
                       <div className="flex flex-col items-end">
                         <span
                           className="inline-flex items-center gap-1 text-[15px] leading-[1.2] font-semibold tracking-[-0.014em] tabular-nums"
                           style={{
-                            color: row.isUnavailable
-                              ? 'var(--ios-label-tertiary)'
-                              : isCopied
+                            color:
+                              copiedId === 'custom'
                                 ? 'var(--ios-green)'
                                 : 'var(--ios-label-primary)',
                           }}
                         >
-                          {isCopied ? (
+                          {copiedId === 'custom' ? (
                             <Check className="h-3.5 w-3.5" strokeWidth={2.8} />
                           ) : null}
-                          {row.formattedOutput}
+                          {customRow.formattedOutput}
                         </span>
                         <span
                           className="text-[11.5px] leading-[1.25] font-medium tabular-nums"
                           style={{ color: 'var(--ios-label-secondary)' }}
                         >
-                          {row.formattedRate}
+                          {customRow.formattedRate}
                         </span>
                       </div>
                     }
                   />
-                );
-              })}
-
-              {customRow ? (
-                <GroupedListRow
-                  compact
-                  showDivider={false}
-                  onClick={() =>
-                    void handleCopyRow(
-                      'custom',
-                      customRow.formattedOutput,
-                      customRow.copyPlainValue,
-                    )
-                  }
-                  ariaLabel={`Copiar Tasa manual: ${customRow.formattedOutput}`}
-                  leading={
-                    <div
-                      className="flex h-8 w-8 items-center justify-center rounded-[10px]"
-                      style={{
-                        backgroundColor: 'var(--ios-fill-secondary)',
-                        color: 'var(--ios-label-primary)',
-                      }}
-                    >
-                      <SlidersHorizontal
-                        className="h-[15px] w-[15px]"
-                        strokeWidth={2.1}
-                      />
-                    </div>
-                  }
-                  title="Tasa manual"
-                  subtitle="Personalizada"
-                  trailing={
-                    <div className="flex flex-col items-end">
-                      <span
-                        className="inline-flex items-center gap-1 text-[15px] leading-[1.2] font-semibold tracking-[-0.014em] tabular-nums"
-                        style={{
-                          color:
-                            copiedRowKey === 'custom'
-                              ? 'var(--ios-green)'
-                              : 'var(--ios-label-primary)',
-                        }}
-                      >
-                        {copiedRowKey === 'custom' ? (
-                          <Check className="h-3.5 w-3.5" strokeWidth={2.8} />
-                        ) : null}
-                        {customRow.formattedOutput}
-                      </span>
-                      <span
-                        className="text-[11.5px] leading-[1.25] font-medium tabular-nums"
-                        style={{ color: 'var(--ios-label-secondary)' }}
-                      >
-                        {customRow.formattedRate}
-                      </span>
-                    </div>
-                  }
-                />
-              ) : null}
-            </GroupedList>
-          )}
-        </section>
+                ) : null}
+              </GroupedList>
+            </section>
+          </>
+        )}
       </div>
 
       {/* Teclado numérico integrado estilo calculadora iOS */}

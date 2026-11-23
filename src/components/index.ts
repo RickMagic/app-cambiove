@@ -46,3 +46,9 @@ export type { RatesDetailSheetProps } from './ios/RatesDetailSheet';
 
 export { SettingsSheet } from './ios/SettingsSheet';
 export type { SettingsSheetProps } from './ios/SettingsSheet';
+
+export { ConvenienceComparator } from './ios/ConvenienceComparator';
+export type {
+  ComparatorCopyId,
+  ConvenienceComparatorProps,
+} from './ios/ConvenienceComparator';

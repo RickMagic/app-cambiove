@@ -5,6 +5,10 @@ export { useRates } from './useRates';
 export type { UseRatesResult } from './useRates';
 
 export { useConverter } from './useConverter';
-export type { ForeignCurrency, UseConverterOptions } from './useConverter';
+export type {
+  ConversionDirection,
+  ForeignCurrency,
+  UseConverterOptions,
+} from './useConverter';
 
 export { useSettings } from './useSettings';

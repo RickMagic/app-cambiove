@@ -6,6 +6,7 @@ const MAX_INTEGER_DIGITS = 9;
 const MAX_DECIMAL_DIGITS = 2;
 
 export type ForeignCurrency = Exclude<InputCurrency, 'VES'>;
+export type ConversionDirection = 'FOREIGN_TO_VES' | 'VES_TO_FOREIGN';
 
 function toCanonicalRaw(value: number, maxDecimals: number = 2): string {
   if (!Number.isFinite(value) || value <= 0) return '0';
@@ -50,8 +51,11 @@ export function useConverter({
   const [swapCount, setSwapCount] = useState<number>(0);
 
   const bcvRateVes = rates.bcv?.vesPerUnit;
+  const direction: ConversionDirection =
+    currency === 'VES' ? 'VES_TO_FOREIGN' : 'FOREIGN_TO_VES';
+  const useEuro = currency === 'EUR' || (currency === 'VES' && lastForeign === 'EUR');
 
-  // Si el usuario está en Bolívares con el valor por defecto y llega/actualiza la tasa BCV, reflejarla
+  // Mantener sincronizada la tasa BCV cuando está en Bolívares en modo por defecto
   useEffect(() => {
     if (currency === 'VES' && isAutoDefault && bcvRateVes && bcvRateVes > 0) {
       setRawInput(bcvRateVes.toFixed(2));
@@ -145,15 +149,39 @@ export function useConverter({
     [bcvRateVes],
   );
 
+  const setDirection = useCallback(
+    (nextDirection: ConversionDirection) => {
+      if (nextDirection === 'VES_TO_FOREIGN') {
+        selectCurrency('VES');
+      } else {
+        selectCurrency(lastForeign === 'EUR' ? 'EUR' : 'USD');
+      }
+    },
+    [lastForeign, selectCurrency],
+  );
+
+  const toggleEuroMode = useCallback(() => {
+    const nextForeign: ForeignCurrency = currency === 'EUR' ? 'USD' : 'EUR';
+    setLastForeign(nextForeign);
+    if (currency !== 'VES') {
+      setCurrency(nextForeign);
+      if (isAutoDefault) {
+        setRawInput('1');
+        setIsPristine(true);
+      }
+    }
+  }, [currency, isAutoDefault]);
+
   const swapCurrency = useCallback(() => {
+    const targetForeign: ForeignCurrency = lastForeign === 'EUR' ? 'EUR' : 'USD';
     const nextCurrency: InputCurrency =
-      currency === 'VES' ? lastForeign : 'VES';
+      currency === 'VES' ? targetForeign : 'VES';
 
     const currentAmount = parseRawInput(rawInput);
 
     if (currentAmount > 0) {
       if (currency === 'VES') {
-        const targetAnchor = CURRENCY_META[lastForeign].anchorRate;
+        const targetAnchor = CURRENCY_META[targetForeign].anchorRate;
         const targetRate = targetAnchor
           ? rates[targetAnchor]?.vesPerUnit
           : undefined;
@@ -226,6 +254,8 @@ export function useConverter({
 
   return {
     currency,
+    direction,
+    useEuro,
     lastForeign,
     rawInput,
     numericAmount,
@@ -237,6 +267,8 @@ export function useConverter({
     backspace,
     clear,
     selectCurrency,
+    setDirection,
+    toggleEuroMode,
     swapCurrency,
   };
 }
