@@ -2,7 +2,7 @@ import { fetchJsonWithTimeout } from './http';
 
 const DOLAR_HISTORY_BASE = 'https://ve.dolarapi.com/v1/historicos/dolares';
 const YADIO_VES_HISTORY_URL = 'https://api.yadio.io/hist/30/VES';
-const HISTORY_CACHE_KEY = 'cambiove.history.v2';
+const HISTORY_CACHE_KEY = 'cuantove.history.v2';
 const HISTORY_TTL_MS = 30 * 60 * 1000; // 30 minutos
 const MAX_POINTS_STORED = 35;
 

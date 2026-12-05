@@ -103,7 +103,7 @@ export function SettingsSheet({
             ariaLabel={
               availableUpdate
                 ? `Ver actualización v${availableUpdate.version}`
-                : 'Buscar actualizaciones de CambioVE'
+                : 'Buscar actualizaciones de CuantoVE'
             }
             leading={
               <div
@@ -310,7 +310,7 @@ export function SettingsSheet({
       >
         <Smartphone className="h-3.5 w-3.5" strokeWidth={2} />
         <span className="tabular-nums">
-          CambioVE v{APP_VERSION} · Licencia MIT · DolarApi, CriptoYa &amp; Yadio
+          CuantoVE v{APP_VERSION} · Licencia MIT · DolarApi, CriptoYa &amp; Yadio
         </span>
       </div>
     </IosBottomSheet>

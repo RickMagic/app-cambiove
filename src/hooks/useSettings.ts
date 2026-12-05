@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { AppSettings, NumberLocale } from '../types/currency';
 
-const SETTINGS_STORAGE_KEY = 'cambiove.settings.v1';
+const SETTINGS_STORAGE_KEY = 'cuantove.settings.v1';
 
 const DEFAULT_SETTINGS: AppSettings = {
   locale: 'es-VE',

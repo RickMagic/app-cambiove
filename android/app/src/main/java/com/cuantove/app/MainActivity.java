@@ -1,4 +1,4 @@
-package com.cambiove.app;
+package com.cuantove.app;
 
 import android.graphics.Color;
 import android.os.Build;

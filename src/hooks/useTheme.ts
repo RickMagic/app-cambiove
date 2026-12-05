@@ -3,7 +3,7 @@ import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import type { ThemePreference } from '../types/currency';
 
-const THEME_STORAGE_KEY = 'cambiove.theme';
+const THEME_STORAGE_KEY = 'cuantove.theme';
 
 export type ResolvedTheme = 'light' | 'dark';
 

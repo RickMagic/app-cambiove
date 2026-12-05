@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">CambioVE</string>
-    <string name="title_activity_main">CambioVE</string>
-    <string name="package_name">com.cambiove.app</string>
-    <string name="custom_url_scheme">com.cambiove.app</string>
+    <string name="app_name">CuantoVE</string>
+    <string name="title_activity_main">CuantoVE</string>
+    <string name="package_name">com.cuantove.app</string>
+    <string name="custom_url_scheme">com.cuantove.app</string>
 </resources>

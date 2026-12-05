@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Etiqueta de versión (ej. v1.0.1)'
+        description: 'Etiqueta de versión (ej. v1.0.3)'
         required: true
-        default: 'v1.0.1'
+        default: 'v1.0.3'
 
 permissions:
   contents: write
@@ -62,16 +62,16 @@ jobs:
           chmod +x gradlew
           TAG="${{ steps.meta.outputs.tag }}"
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > cambiove-release.keystore
-            export KEYSTORE_FILE="cambiove-release.keystore"
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release.keystore
+            export KEYSTORE_FILE="release.keystore"
             ./gradlew assembleRelease --no-daemon
-            cp app/build/outputs/apk/release/app-release.apk "../CambioVE-${TAG}-release.apk"
-            echo "apk_file=CambioVE-${TAG}-release.apk" >> "$GITHUB_OUTPUT"
+            cp app/build/outputs/apk/release/app-release.apk "../CuantoVE-${TAG}-release.apk"
+            echo "apk_file=CuantoVE-${TAG}-release.apk" >> "$GITHUB_OUTPUT"
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
             ./gradlew assembleDebug --no-daemon
-            cp app/build/outputs/apk/debug/app-debug.apk "../CambioVE-${TAG}.apk"
-            echo "apk_file=CambioVE-${TAG}.apk" >> "$GITHUB_OUTPUT"
+            cp app/build/outputs/apk/debug/app-debug.apk "../CuantoVE-${TAG}.apk"
+            echo "apk_file=CuantoVE-${TAG}.apk" >> "$GITHUB_OUTPUT"
             echo "signed=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -88,7 +88,7 @@ jobs:
           TAG="${{ steps.meta.outputs.tag }}"
           APK_FILE="${{ steps.apk.outputs.apk_file }}"
           CHECKSUM=$(awk '{print $1}' SHA256SUMS.txt)
-          NOTES="## CambioVE ${TAG}
+          NOTES="## CuantoVE ${TAG}
 
           Conversor minimalista de monedas venezolanas (**BCV, USDT Binance P2P, Paralelo y Euro BCV**) con diseño estilo iOS HIG (Claro y OLED).
 
@@ -108,6 +108,6 @@ jobs:
             gh release upload "$TAG" "$APK_FILE" SHA256SUMS.txt --clobber
           else
             gh release create "$TAG" "$APK_FILE" SHA256SUMS.txt \
-              --title "CambioVE ${TAG}" \
+              --title "CuantoVE ${TAG}" \
               --notes "$NOTES"
           fi

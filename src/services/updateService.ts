@@ -5,8 +5,8 @@ import {
 } from '../config/appInfo';
 import { fetchJsonWithTimeout } from './http';
 
-const UPDATE_CACHE_KEY = 'cambiove.update.cache.v1';
-const UPDATE_DISMISSED_KEY = 'cambiove.update.dismissed.v1';
+const UPDATE_CACHE_KEY = 'cuantove.update.cache.v1';
+const UPDATE_DISMISSED_KEY = 'cuantove.update.dismissed.v1';
 const AUTO_CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000; // 4 horas
 
 export interface AppUpdateInfo {
@@ -189,7 +189,7 @@ export async function fetchLatestGitHubRelease(
   const info: AppUpdateInfo = {
     version,
     tagName: data.tag_name,
-    title: data.name || `CambioVE ${data.tag_name}`,
+    title: data.name || `CuantoVE ${data.tag_name}`,
     notes: extractReleaseBullets(data.body),
     downloadUrl: apkAsset?.browser_download_url || releaseUrl,
     releaseUrl,

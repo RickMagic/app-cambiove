@@ -34,9 +34,9 @@ export function UpdateSheet({
       open={open}
       onOpenChange={onOpenChange}
       title="Actualización disponible"
-      description={`CambioVE v${update.version}`}
+      description={`CuantoVE v${update.version}`}
     >
-      {/* Cabecera con ícono de CambioVE y salto de versión */}
+      {/* Cabecera con ícono de CuantoVE y salto de versión */}
       <div className="flex items-center gap-3 px-0.5">
         <div
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] text-white"

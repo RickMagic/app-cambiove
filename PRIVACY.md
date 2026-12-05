@@ -1,12 +1,12 @@
-# Política de Privacidad — CambioVE
+# Política de Privacidad — CuantoVE
 
 **Última actualización:** diciembre de 2026
 
-En **CambioVE** respetamos tu privacidad. Esta política explica de manera directa qué hace (y qué no hace) la aplicación con tu información.
+En **CuantoVE** respetamos tu privacidad. Esta política explica de manera directa qué hace (y qué no hace) la aplicación con tu información.
 
 ## 1. Datos que recopilamos
 
-**CambioVE no recopila, almacena en servidores externos, vende ni comparte datos personales.**
+**CuantoVE no recopila, almacena en servidores externos, vende ni comparte datos personales.**
 
 - No requiere crear cuenta ni iniciar sesión.
 - No incluye rastreadores, publicidad ni SDKs de analítica de terceros.
@@ -23,7 +23,7 @@ Puedes eliminar estos datos en cualquier momento borrando el almacenamiento de l
 
 ## 3. Permisos de Android
 
-CambioVE solicita únicamente el permiso estándar **`android.permission.INTERNET`** para consultar tasas de cambio actualizadas a través de conexiones cifradas **HTTPS** (`usesCleartextTraffic="false"`).
+CuantoVE solicita únicamente el permiso estándar **`android.permission.INTERNET`** para consultar tasas de cambio actualizadas a través de conexiones cifradas **HTTPS** (`usesCleartextTraffic="false"`).
 
 ## 4. Servicios públicos de terceros
 
@@ -34,11 +34,11 @@ Para mostrar cotizaciones actualizadas, la app realiza peticiones HTTPS directas
 - **Yadio** (`https://api.yadio.io`) — Histórico referencial P2P USDT/VES.
 - **GitHub Releases API** (`https://api.github.com`) — Consulta pública opcional para verificar si existe una versión más reciente de la app.
 
-Al realizar estas consultas, dichos proveedores reciben la información técnica estándar de cualquier petición web (como tu dirección IP) sujeta a sus respectivas políticas de privacidad. CambioVE no envía identificadores personales ni mantiene servidores intermedios propios.
+Al realizar estas consultas, dichos proveedores reciben la información técnica estándar de cualquier petición web (como tu dirección IP) sujeta a sus respectivas políticas de privacidad. CuantoVE no envía identificadores personales ni mantiene servidores intermedios propios.
 
 ## 5. Aviso legal
 
-CambioVE es una herramienta informativa de código abierto e independiente. **No está afiliada, respaldada ni asociada con el Banco Central de Venezuela (BCV), Binance, DolarApi, CriptoYa ni Yadio.** Las cotizaciones mostradas son meramente referenciales y el usuario es responsable de verificar las tasas antes de realizar cualquier operación financiera.
+CuantoVE es una herramienta informativa de código abierto e independiente. **No está afiliada, respaldada ni asociada con el Banco Central de Venezuela (BCV), Binance, DolarApi, CriptoYa ni Yadio.** Las cotizaciones mostradas son meramente referenciales y el usuario es responsable de verificar las tasas antes de realizar cualquier operación financiera.
 
 ## 6. Contacto y transparencia
 

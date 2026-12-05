@@ -1,6 +1,6 @@
 import type { ExchangeRate, RateKey, RatesSnapshot } from '../types/currency';
 
-const CACHE_STORAGE_KEY = 'cambiove.rates.v1';
+const CACHE_STORAGE_KEY = 'cuantove.rates.v1';
 const VALID_KEYS: readonly RateKey[] = ['bcv', 'paralelo', 'usdt', 'euro'];
 
 function isValidExchangeRate(value: unknown): value is ExchangeRate {

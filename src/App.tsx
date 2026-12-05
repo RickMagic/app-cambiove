@@ -958,7 +958,7 @@ export function App() {
       {/* Encabezado estilo iOS Large Bold Title */}
       <header className="flex shrink-0 items-center justify-between pt-0.5">
         <h1 className="text-[clamp(24px,6.5vw,30px)] leading-[1.08] font-bold tracking-[-0.028em]">
-          CambioVE
+          CuantoVE
         </h1>
         <div className="flex items-center gap-1.5">
           <IosButton

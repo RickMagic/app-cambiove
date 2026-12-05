@@ -3,6 +3,6 @@
     <color name="colorPrimary">#007AFF</color>
     <color name="colorPrimaryDark">#000000</color>
     <color name="colorAccent">#007AFF</color>
-    <color name="cambiove_bg_light">#F2F2F7</color>
-    <color name="cambiove_bg_dark">#000000</color>
+    <color name="cuantove_bg_light">#F2F2F7</color>
+    <color name="cuantove_bg_dark">#000000</color>
 </resources>

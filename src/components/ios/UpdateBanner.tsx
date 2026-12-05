@@ -50,7 +50,7 @@ export function UpdateBanner({
         </div>
         <div className="min-w-0">
           <div className="truncate text-[13px] font-bold">
-            CambioVE v{update.version} disponible
+            CuantoVE v{update.version} disponible
           </div>
           <div
             className="truncate text-[11px] font-medium tabular-nums"

@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.cambiove.app',
-  appName: 'CambioVE',
+  appId: 'com.cuantove.app',
+  appName: 'CuantoVE',
   webDir: 'dist',
   android: {
     allowMixedContent: false,
