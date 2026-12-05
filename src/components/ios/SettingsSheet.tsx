@@ -1,4 +1,14 @@
-import { ShieldCheck, Smartphone, Vibrate } from 'lucide-react';
+import {
+  Check,
+  Download,
+  RefreshCw,
+  ShieldCheck,
+  Smartphone,
+  Vibrate,
+} from 'lucide-react';
+import { APP_VERSION } from '../../config/appInfo';
+import type { UpdateCheckStatus } from '../../hooks';
+import type { AppUpdateInfo } from '../../services';
 import type {
   AppSettings,
   NumberLocale,
@@ -27,10 +37,14 @@ export interface SettingsSheetProps {
   onOpenChange: (open: boolean) => void;
   themePreference: ThemePreference;
   settings: AppSettings;
+  availableUpdate: AppUpdateInfo | null;
+  updateStatus: UpdateCheckStatus;
   onThemeChange: (next: ThemePreference) => void;
   onLocaleChange: (next: NumberLocale) => void;
   onDecimalsChange: (next: 2 | 4) => void;
   onHapticsChange: (enabled: boolean) => void;
+  onCheckUpdates: () => void;
+  onOpenUpdateSheet: () => void;
 }
 
 export function SettingsSheet({
@@ -38,11 +52,35 @@ export function SettingsSheet({
   onOpenChange,
   themePreference,
   settings,
+  availableUpdate,
+  updateStatus,
   onThemeChange,
   onLocaleChange,
   onDecimalsChange,
   onHapticsChange,
+  onCheckUpdates,
+  onOpenUpdateSheet,
 }: SettingsSheetProps) {
+  const isChecking = updateStatus === 'checking';
+
+  const updateSubtitle = availableUpdate
+    ? `Nueva versión v${availableUpdate.version} disponible`
+    : isChecking
+      ? 'Buscando en GitHub Releases…'
+      : updateStatus === 'error'
+        ? 'No se pudo comprobar · Toca para reintentar'
+        : `Al día · v${APP_VERSION}`;
+
+  const handleUpdateRowClick = () => {
+    if (availableUpdate) {
+      onOpenUpdateSheet();
+      return;
+    }
+    if (!isChecking) {
+      onCheckUpdates();
+    }
+  };
+
   return (
     <IosBottomSheet
       open={open}
@@ -50,6 +88,90 @@ export function SettingsSheet({
       title="Ajustes"
       description="Personaliza la apariencia y el formato numérico"
     >
+      {/* Actualizaciones */}
+      <div className="space-y-1.5">
+        <div
+          className="px-1 text-[12px] font-semibold tracking-wide uppercase"
+          style={{ color: 'var(--ios-label-secondary)' }}
+        >
+          Actualizaciones
+        </div>
+        <GroupedList aria-label="Actualizaciones de la aplicación">
+          <GroupedListRow
+            showDivider={false}
+            onClick={handleUpdateRowClick}
+            ariaLabel={
+              availableUpdate
+                ? `Ver actualización v${availableUpdate.version}`
+                : 'Buscar actualizaciones de CambioVE'
+            }
+            leading={
+              <div
+                className="flex h-9 w-9 items-center justify-center rounded-[10px]"
+                style={
+                  availableUpdate
+                    ? {
+                        backgroundColor: 'var(--ios-blue-soft)',
+                        color: 'var(--ios-blue)',
+                      }
+                    : {
+                        backgroundColor: 'var(--ios-fill-tertiary)',
+                        color: 'var(--ios-label-secondary)',
+                      }
+                }
+              >
+                {availableUpdate ? (
+                  <Download className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                ) : (
+                  <RefreshCw
+                    className={[
+                      'h-[17px] w-[17px]',
+                      isChecking ? 'ios-spin' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    strokeWidth={2.1}
+                  />
+                )}
+              </div>
+            }
+            title="Versión de la app"
+            subtitle={updateSubtitle}
+            trailing={
+              availableUpdate ? (
+                <span
+                  className="inline-flex items-center rounded-full px-2.5 py-1 text-[11.5px] font-bold text-white"
+                  style={{ backgroundColor: 'var(--ios-blue)' }}
+                >
+                  Ver
+                </span>
+              ) : updateStatus === 'up-to-date' ? (
+                <span
+                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-semibold"
+                  style={{
+                    backgroundColor: 'var(--ios-green-soft)',
+                    color: 'var(--ios-green)',
+                  }}
+                >
+                  <Check className="h-3 w-3" strokeWidth={2.6} />
+                  Al día
+                </span>
+              ) : (
+                <span
+                  className="rounded-full px-2.5 py-1 text-[11.5px] font-semibold"
+                  style={{
+                    backgroundColor: 'var(--ios-fill-tertiary)',
+                    color: 'var(--ios-label-secondary)',
+                  }}
+                >
+                  {isChecking ? 'Revisando' : 'Buscar'}
+                </span>
+              )
+            }
+          />
+        </GroupedList>
+      </div>
+
       {/* Apariencia */}
       <div className="space-y-1.5">
         <div
@@ -167,7 +289,9 @@ export function SettingsSheet({
                 <strong>Herramienta informativa independiente.</strong> No está
                 afiliada al BCV ni a Binance. Las tasas son solo referenciales y
                 provienen de APIs públicas (<code>ve.dolarapi.com</code>,{' '}
-                <code>criptoya.com</code> y <code>api.yadio.io</code>).
+                <code>criptoya.com</code> y <code>api.yadio.io</code>), y se
+                consulta <code>api.github.com</code> solo para avisar de nuevas
+                versiones.
               </p>
               <p style={{ color: 'var(--ios-label-secondary)' }}>
                 <strong>Privacidad:</strong> sin cuentas, sin anuncios ni
@@ -186,7 +310,7 @@ export function SettingsSheet({
       >
         <Smartphone className="h-3.5 w-3.5" strokeWidth={2} />
         <span className="tabular-nums">
-          CambioVE v1.0.1 · Licencia MIT · DolarApi, CriptoYa &amp; Yadio
+          CambioVE v{APP_VERSION} · Licencia MIT · DolarApi, CriptoYa &amp; Yadio
         </span>
       </div>
     </IosBottomSheet>

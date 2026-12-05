@@ -32,6 +32,7 @@ Para mostrar cotizaciones actualizadas, la app realiza peticiones HTTPS directas
 - **DolarApi Venezuela** (`https://ve.dolarapi.com`) — Tasas de referencia BCV (USD y EUR), Paralelo e históricos.
 - **CriptoYa** (`https://criptoya.com`) — Cotización pública USDT/VES (Binance P2P).
 - **Yadio** (`https://api.yadio.io`) — Histórico referencial P2P USDT/VES.
+- **GitHub Releases API** (`https://api.github.com`) — Consulta pública opcional para verificar si existe una versión más reciente de la app.
 
 Al realizar estas consultas, dichos proveedores reciben la información técnica estándar de cualquier petición web (como tu dirección IP) sujeta a sus respectivas políticas de privacidad. CambioVE no envía identificadores personales ni mantiene servidores intermedios propios.
 

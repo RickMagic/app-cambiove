@@ -29,9 +29,12 @@ import {
   StatusPill,
   ThemeToggleButton,
   ThumbActionDock,
+  UpdateBanner,
+  UpdateSheet,
 } from './components';
 import type { ComparatorCopyId, SegmentOption } from './components';
 import {
+  useAppUpdate,
   useConverter,
   useRateHistory,
   useRates,
@@ -161,15 +164,25 @@ export function App() {
 
   const [ratesSheetOpen, setRatesSheetOpen] = useState(false);
   const [settingsSheetOpen, setSettingsSheetOpen] = useState(false);
+  const [updateSheetOpen, setUpdateSheetOpen] = useState(false);
   const [keypadOpen, setKeypadOpen] = useState(false);
   const isWideLayout = useIsWideLayout();
 
+  const {
+    availableUpdate,
+    showBanner: showUpdateBanner,
+    status: updateStatus,
+    checkForUpdates,
+    dismissBanner: dismissUpdateBanner,
+    openDownload: openUpdateDownload,
+  } = useAppUpdate();
+
   // Cerrar el teclado de la app si se abre un Bottom Sheet
   useEffect(() => {
-    if (ratesSheetOpen || settingsSheetOpen) {
+    if (ratesSheetOpen || settingsSheetOpen || updateSheetOpen) {
       setKeypadOpen(false);
     }
-  }, [ratesSheetOpen, settingsSheetOpen]);
+  }, [ratesSheetOpen, settingsSheetOpen, updateSheetOpen]);
 
   // En PC, Enter cierra el teclado desplegable
   useEffect(() => {
@@ -184,7 +197,7 @@ export function App() {
   }, [keypadOpen]);
 
   const rates = snapshot?.rates ?? {};
-  const anySheetOpen = ratesSheetOpen || settingsSheetOpen;
+  const anySheetOpen = ratesSheetOpen || settingsSheetOpen || updateSheetOpen;
 
   const converter = useConverter({
     rates,
@@ -458,6 +471,34 @@ export function App() {
     hapticTap(settings.hapticsEnabled);
     setSettingsSheetOpen(true);
   }, [settings.hapticsEnabled]);
+
+  const onOpenUpdateSheet = useCallback(() => {
+    hapticTap(settings.hapticsEnabled);
+    setSettingsSheetOpen(false);
+    setUpdateSheetOpen(true);
+  }, [settings.hapticsEnabled]);
+
+  const onDismissUpdateBanner = useCallback(() => {
+    hapticTap(settings.hapticsEnabled);
+    dismissUpdateBanner();
+  }, [dismissUpdateBanner, settings.hapticsEnabled]);
+
+  const onCheckUpdatesManual = useCallback(() => {
+    hapticTap(settings.hapticsEnabled);
+    void checkForUpdates(true);
+  }, [checkForUpdates, settings.hapticsEnabled]);
+
+  const onDownloadUpdate = useCallback(() => {
+    hapticSuccess(settings.hapticsEnabled);
+    openUpdateDownload();
+    setUpdateSheetOpen(false);
+  }, [openUpdateDownload, settings.hapticsEnabled]);
+
+  const onLaterUpdate = useCallback(() => {
+    hapticTap(settings.hapticsEnabled);
+    dismissUpdateBanner();
+    setUpdateSheetOpen(false);
+  }, [dismissUpdateBanner, settings.hapticsEnabled]);
 
   const onOpenKeypad = useCallback(() => {
     if (isWideLayout) return;
@@ -939,10 +980,22 @@ export function App() {
             variant="glass"
             size="icon"
             onClick={onOpenSettingsSheet}
-            aria-label="Abrir ajustes"
+            aria-label={
+              availableUpdate
+                ? `Abrir ajustes (actualización v${availableUpdate.version} disponible)`
+                : 'Abrir ajustes'
+            }
             title="Ajustes"
+            className="relative"
           >
             <SlidersHorizontal className="h-[17px] w-[17px]" strokeWidth={2} />
+            {availableUpdate ? (
+              <span
+                aria-hidden="true"
+                className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full"
+                style={{ backgroundColor: 'var(--ios-blue)' }}
+              />
+            ) : null}
           </IosButton>
         </div>
       </header>
@@ -969,6 +1022,16 @@ export function App() {
           </div>
 
           <div className="sheet-scroll flex min-h-0 flex-col gap-2.5 pb-1">
+            <AnimatePresence initial={false}>
+              {showUpdateBanner && availableUpdate ? (
+                <UpdateBanner
+                  key={`update-banner-${availableUpdate.version}`}
+                  update={availableUpdate}
+                  onInspect={onOpenUpdateSheet}
+                  onDismiss={onDismissUpdateBanner}
+                />
+              ) : null}
+            </AnimatePresence>
             {statusRowNode}
             {ratesSectionNode}
           </div>
@@ -987,6 +1050,16 @@ export function App() {
             ref={feedScrollRef}
             className="sheet-scroll flex min-h-0 flex-1 flex-col gap-2.5 pb-1"
           >
+            <AnimatePresence initial={false}>
+              {showUpdateBanner && availableUpdate ? (
+                <UpdateBanner
+                  key={`update-banner-${availableUpdate.version}`}
+                  update={availableUpdate}
+                  onInspect={onOpenUpdateSheet}
+                  onDismiss={onDismissUpdateBanner}
+                />
+              ) : null}
+            </AnimatePresence>
             {heroCardNode}
             {statusRowNode}
             {ratesSectionNode}
@@ -1050,10 +1123,22 @@ export function App() {
         onOpenChange={setSettingsSheetOpen}
         themePreference={preference}
         settings={settings}
+        availableUpdate={availableUpdate}
+        updateStatus={updateStatus}
         onThemeChange={onThemeChange}
         onLocaleChange={onLocaleChange}
         onDecimalsChange={onDecimalsChange}
         onHapticsChange={onHapticsChange}
+        onCheckUpdates={onCheckUpdatesManual}
+        onOpenUpdateSheet={onOpenUpdateSheet}
+      />
+
+      <UpdateSheet
+        open={updateSheetOpen}
+        onOpenChange={setUpdateSheetOpen}
+        update={availableUpdate}
+        onDownload={onDownloadUpdate}
+        onLater={onLaterUpdate}
       />
     </main>
   );

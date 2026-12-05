@@ -13,3 +13,14 @@ export type {
   RateHistorySnapshot,
 } from './historyApi';
 export { HttpRequestError, fetchJsonWithTimeout } from './http';
+export {
+  compareSemver,
+  fetchLatestGitHubRelease,
+  isNewerVersion,
+  isUpdateCacheFresh,
+  loadCachedUpdateCheck,
+  loadDismissedUpdateVersion,
+  normalizeVersion,
+  saveDismissedUpdateVersion,
+} from './updateService';
+export type { AppUpdateInfo } from './updateService';

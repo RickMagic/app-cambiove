@@ -14,3 +14,6 @@ export type {
 } from './useConverter';
 
 export { useSettings } from './useSettings';
+
+export { useAppUpdate } from './useAppUpdate';
+export type { UpdateCheckStatus, UseAppUpdateResult } from './useAppUpdate';
