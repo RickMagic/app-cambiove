@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { AppSettings, NumberLocale } from '../types/currency';
 
 const SETTINGS_STORAGE_KEY = 'cuantove.settings.v1';
@@ -8,6 +8,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   decimals: 2,
   customRateVes: null,
   hapticsEnabled: true,
+  christmasMode: true,
 };
 
 function readStoredSettings(): AppSettings {
@@ -35,7 +36,18 @@ function readStoredSettings(): AppSettings {
         ? parsed.hapticsEnabled
         : DEFAULT_SETTINGS.hapticsEnabled;
 
-    return { locale, decimals, customRateVes, hapticsEnabled };
+    const christmasMode =
+      typeof parsed.christmasMode === 'boolean'
+        ? parsed.christmasMode
+        : DEFAULT_SETTINGS.christmasMode;
+
+    return {
+      locale,
+      decimals,
+      customRateVes,
+      hapticsEnabled,
+      christmasMode,
+    };
   } catch {
     return DEFAULT_SETTINGS;
   }
@@ -51,6 +63,15 @@ function persistSettings(next: AppSettings): void {
 
 export function useSettings() {
   const [settings, setSettings] = useState<AppSettings>(readStoredSettings);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (settings.christmasMode) {
+      root.dataset.festive = 'christmas';
+    } else {
+      delete root.dataset.festive;
+    }
+  }, [settings.christmasMode]);
 
   const updateSettings = useCallback(
     (updater: (prev: AppSettings) => AppSettings) => {
@@ -97,11 +118,19 @@ export function useSettings() {
     [updateSettings],
   );
 
+  const setChristmasMode = useCallback(
+    (christmasMode: boolean) => {
+      updateSettings((prev) => ({ ...prev, christmasMode }));
+    },
+    [updateSettings],
+  );
+
   return {
     settings,
     setLocale,
     setDecimals,
     setCustomRateVes,
     setHapticsEnabled,
+    setChristmasMode,
   };
 }

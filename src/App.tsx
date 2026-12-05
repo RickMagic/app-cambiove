@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import {
   BentoCard,
+  ChristmasBackdrop,
   ConvenienceComparator,
   CopyToast,
   GroupedList,
@@ -24,6 +25,7 @@ import {
   RateRowSkeleton,
   RateTrendCard,
   RatesDetailSheet,
+  SantaHatMark,
   SegmentedControl,
   SettingsSheet,
   StatusPill,
@@ -36,12 +38,14 @@ import type { ComparatorCopyId, SegmentOption } from './components';
 import {
   useAppUpdate,
   useConverter,
+  useNotifications,
   useRateHistory,
   useRates,
   useSettings,
   useTheme,
 } from './hooks';
 import type { ConversionDirection } from './hooks';
+import type { NotificationTapAction } from './services';
 import type {
   DisplayRateKey,
   NumberLocale,
@@ -146,6 +150,7 @@ export function App() {
     setDecimals,
     setCustomRateVes,
     setHapticsEnabled,
+    setChristmasMode,
   } = useSettings();
   const {
     snapshot,
@@ -177,6 +182,40 @@ export function App() {
     openDownload: openUpdateDownload,
   } = useAppUpdate();
 
+  const rates = snapshot?.rates ?? {};
+
+  const handleNotificationTap = useCallback(
+    (action: NotificationTapAction) => {
+      if (action === 'open_update') {
+        void (async () => {
+          const found = await checkForUpdates(true);
+          if (found) {
+            setSettingsSheetOpen(false);
+            setRatesSheetOpen(false);
+            setUpdateSheetOpen(true);
+          }
+        })();
+        return;
+      }
+      void refresh();
+    },
+    [checkForUpdates, refresh],
+  );
+
+  const {
+    status: notificationStatus,
+    setEnabled: setNotificationsEnabled,
+    setMuted: setNotificationsMuted,
+    setNotifyBcv,
+    setNotifyUpdates,
+    sendTest: sendTestNotification,
+    openSystemSettings: openNotificationSystemSettings,
+  } = useNotifications({
+    bcvUsd: rates.bcv?.vesPerUnit,
+    bcvEur: rates.euro?.vesPerUnit,
+    onNotificationTap: handleNotificationTap,
+  });
+
   // Cerrar el teclado de la app si se abre un Bottom Sheet
   useEffect(() => {
     if (ratesSheetOpen || settingsSheetOpen || updateSheetOpen) {
@@ -196,7 +235,6 @@ export function App() {
     return () => window.removeEventListener('keydown', onEnter);
   }, [keypadOpen]);
 
-  const rates = snapshot?.rates ?? {};
   const anySheetOpen = ratesSheetOpen || settingsSheetOpen || updateSheetOpen;
 
   const converter = useConverter({
@@ -520,6 +558,14 @@ export function App() {
     [setTheme, settings.hapticsEnabled],
   );
 
+  const onChristmasModeChange = useCallback(
+    (enabled: boolean) => {
+      hapticSelection(settings.hapticsEnabled);
+      setChristmasMode(enabled);
+    },
+    [setChristmasMode, settings.hapticsEnabled],
+  );
+
   const onLocaleChange = useCallback(
     (next: NumberLocale) => {
       hapticSelection(settings.hapticsEnabled);
@@ -536,6 +582,16 @@ export function App() {
     [setDecimals, settings.hapticsEnabled],
   );
 
+  const showToast = useCallback((message: string) => {
+    setToastMessage(message);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+    }, 2200);
+  }, []);
+
   const onHapticsChange = useCallback(
     (enabled: boolean) => {
       setHapticsEnabled(enabled);
@@ -543,6 +599,80 @@ export function App() {
     },
     [setHapticsEnabled],
   );
+
+  const onNotificationsEnabledChange = useCallback(
+    (enabled: boolean) => {
+      hapticSelection(settings.hapticsEnabled);
+      void (async () => {
+        const active = await setNotificationsEnabled(enabled);
+        if (enabled && !active && notificationStatus.supported) {
+          showToast('Permite notificaciones en Android');
+        }
+      })();
+    },
+    [
+      notificationStatus.supported,
+      setNotificationsEnabled,
+      settings.hapticsEnabled,
+      showToast,
+    ],
+  );
+
+  const onNotificationsMutedChange = useCallback(
+    (muted: boolean) => {
+      hapticSelection(settings.hapticsEnabled);
+      void setNotificationsMuted(muted);
+    },
+    [setNotificationsMuted, settings.hapticsEnabled],
+  );
+
+  const onNotifyBcvChange = useCallback(
+    (enabled: boolean) => {
+      hapticSelection(settings.hapticsEnabled);
+      void setNotifyBcv(enabled);
+    },
+    [setNotifyBcv, settings.hapticsEnabled],
+  );
+
+  const onNotifyUpdatesChange = useCallback(
+    (enabled: boolean) => {
+      hapticSelection(settings.hapticsEnabled);
+      void setNotifyUpdates(enabled);
+    },
+    [setNotifyUpdates, settings.hapticsEnabled],
+  );
+
+  const onTestNotification = useCallback(() => {
+    hapticTap(settings.hapticsEnabled);
+    if (!notificationStatus.supported) {
+      showToast('Prueba disponible en el APK Android');
+      return;
+    }
+    void (async () => {
+      const sent = await sendTestNotification();
+      if (sent) {
+        hapticSuccess(settings.hapticsEnabled);
+        showToast(
+          notificationStatus.muted
+            ? 'Notificación silenciosa enviada'
+            : 'Notificación de prueba enviada',
+        );
+      } else {
+        showToast('Habilita el permiso en Android');
+      }
+    })();
+  }, [
+    notificationStatus.muted,
+    notificationStatus.supported,
+    sendTestNotification,
+    settings.hapticsEnabled,
+    showToast,
+  ]);
+
+  const onOpenNotificationSettings = useCallback(() => {
+    hapticTap(settings.hapticsEnabled);
+    void openNotificationSystemSettings();
+  }, [openNotificationSystemSettings, settings.hapticsEnabled]);
 
   const onSaveCustomRate = useCallback(
     (rateVes: number | null) => {
@@ -587,9 +717,11 @@ export function App() {
           !isWideLayout && keypadOpen
             ? {
                 boxShadow:
-                  '0 0 0 1.5px var(--ios-blue), var(--ios-glass-shadow)',
+                  '0 0 0 1.5px var(--ios-cta-bg), var(--ios-glass-shadow)',
               }
-            : undefined
+            : {
+                borderColor: 'var(--ios-hero-border)',
+              }
         }
       >
         <div className="flex items-center justify-between gap-2">
@@ -953,12 +1085,14 @@ export function App() {
 
   return (
     <main className="safe-shell relative mx-auto flex h-full w-full flex-col gap-2.5 2xl:max-w-[1280px]">
+      {settings.christmasMode ? <ChristmasBackdrop /> : null}
       <CopyToast message={toastMessage} />
 
       {/* Encabezado estilo iOS Large Bold Title */}
-      <header className="flex shrink-0 items-center justify-between pt-0.5">
-        <h1 className="text-[clamp(24px,6.5vw,30px)] leading-[1.08] font-bold tracking-[-0.028em]">
-          CuantoVE
+      <header className="relative z-10 flex shrink-0 items-center justify-between pt-0.5">
+        <h1 className="relative inline-flex items-center text-[clamp(24px,6.5vw,30px)] leading-[1.08] font-bold tracking-[-0.028em]">
+          {settings.christmasMode ? <SantaHatMark /> : null}
+          <span>CuantoVE</span>
         </h1>
         <div className="flex items-center gap-1.5">
           <IosButton
@@ -1125,10 +1259,18 @@ export function App() {
         settings={settings}
         availableUpdate={availableUpdate}
         updateStatus={updateStatus}
+        notifications={notificationStatus}
         onThemeChange={onThemeChange}
+        onChristmasModeChange={onChristmasModeChange}
         onLocaleChange={onLocaleChange}
         onDecimalsChange={onDecimalsChange}
         onHapticsChange={onHapticsChange}
+        onNotificationsEnabledChange={onNotificationsEnabledChange}
+        onNotificationsMutedChange={onNotificationsMutedChange}
+        onNotifyBcvChange={onNotifyBcvChange}
+        onNotifyUpdatesChange={onNotifyUpdatesChange}
+        onTestNotification={onTestNotification}
+        onOpenNotificationSettings={onOpenNotificationSettings}
         onCheckUpdates={onCheckUpdatesManual}
         onOpenUpdateSheet={onOpenUpdateSheet}
       />

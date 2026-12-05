@@ -68,3 +68,5 @@ export type { UpdateBannerProps } from './ios/UpdateBanner';
 
 export { UpdateSheet } from './ios/UpdateSheet';
 export type { UpdateSheetProps } from './ios/UpdateSheet';
+
+export { ChristmasBackdrop, SantaHatMark } from './ios/ChristmasOverlay';

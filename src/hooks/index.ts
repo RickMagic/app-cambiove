@@ -17,3 +17,9 @@ export { useSettings } from './useSettings';
 
 export { useAppUpdate } from './useAppUpdate';
 export type { UpdateCheckStatus, UseAppUpdateResult } from './useAppUpdate';
+
+export { useNotifications } from './useNotifications';
+export type {
+  UseNotificationsOptions,
+  UseNotificationsResult,
+} from './useNotifications';

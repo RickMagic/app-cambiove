@@ -16,14 +16,17 @@ En **CuantoVE** respetamos tu privacidad. Esta política explica de manera direc
 
 Para ofrecer una experiencia rápida y funcionamiento sin conexión, la app guarda únicamente datos locales en tu teléfono (`localStorage`):
 
-- Preferencias de interfaz (tema Claro/OLED, separadores numéricos, precisión de decimales, respuesta háptica y tasa manual opcional).
-- Caché temporal de las últimas cotizaciones e históricos consultados.
+- Preferencias de interfaz (tema Claro/OLED, separadores numéricos, precisión de decimales, respuesta háptica, tasa manual opcional y preferencias de notificaciones locales).
+- Caché temporal de las últimas cotizaciones e históricos consultados (y referencia local de la última tasa BCV/Euro para detectar cambios si activas las notificaciones).
 
 Puedes eliminar estos datos en cualquier momento borrando el almacenamiento de la aplicación desde los ajustes de Android.
 
 ## 3. Permisos de Android
 
-CuantoVE solicita únicamente el permiso estándar **`android.permission.INTERNET`** para consultar tasas de cambio actualizadas a través de conexiones cifradas **HTTPS** (`usesCleartextTraffic="false"`).
+CuantoVE solicita únicamente dos permisos estándar de Android:
+
+- **`android.permission.INTERNET`:** para consultar tasas de cambio actualizadas y nuevas versiones a través de conexiones cifradas **HTTPS** (`usesCleartextTraffic="false"`).
+- **`android.permission.POST_NOTIFICATIONS`** *(opcional, Android 13+)*: únicamente si decides activar las notificaciones locales en **Ajustes** para recibir avisos cuando cambie el Dólar/Euro BCV o salga una nueva versión. Las verificaciones corren 100% de forma local mediante Android `WorkManager`, sin servidores propios ni Firebase.
 
 ## 4. Servicios públicos de terceros
 

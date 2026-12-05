@@ -80,6 +80,12 @@
   --ios-ambient-a: rgba(0, 122, 255, 0.14);
   --ios-ambient-b: rgba(52, 199, 89, 0.11);
 
+  /* Primary CTA & seasonal accent tokens */
+  --ios-cta-bg: var(--ios-blue);
+  --ios-cta-shadow: 0 6px 16px -6px rgba(0, 122, 255, 0.45);
+  --ios-hero-border: var(--ios-glass-border);
+  --ios-snow-color: rgba(110, 168, 235, 0.62);
+
   /* Motion Curves (Apple HIG / Emil Kowalski) */
   --ease-ios-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-ios-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -150,6 +156,7 @@
     /* Ambient tint behind hero frosted card (restrained for pure OLED) */
     --ios-ambient-a: rgba(10, 132, 255, 0.22);
     --ios-ambient-b: rgba(48, 209, 88, 0.14);
+    --ios-snow-color: rgba(255, 255, 255, 0.84);
   }
 }
 
@@ -201,4 +208,32 @@
 
   --ios-ambient-a: rgba(10, 132, 255, 0.22);
   --ios-ambient-b: rgba(48, 209, 88, 0.14);
+  --ios-snow-color: rgba(255, 255, 255, 0.84);
+}
+
+/* ===== Ambiente Navidad Cálida (sutil y desactivable desde Ajustes) ===== */
+:root[data-festive='christmas'] {
+  --ios-cta-bg: #c92a2a;
+  --ios-cta-shadow: 0 6px 16px -6px rgba(201, 42, 42, 0.44);
+  --ios-ambient-a: rgba(229, 57, 53, 0.16);
+  --ios-ambient-b: rgba(212, 160, 23, 0.15);
+  --ios-hero-border: rgba(212, 160, 23, 0.28);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-festive='christmas']:not([data-theme='light']) {
+    --ios-cta-bg: #d92d20;
+    --ios-cta-shadow: 0 6px 18px -6px rgba(217, 45, 32, 0.52);
+    --ios-ambient-a: rgba(255, 69, 58, 0.24);
+    --ios-ambient-b: rgba(255, 214, 102, 0.2);
+    --ios-hero-border: rgba(255, 214, 102, 0.2);
+  }
+}
+
+:root[data-festive='christmas'][data-theme='dark'] {
+  --ios-cta-bg: #d92d20;
+  --ios-cta-shadow: 0 6px 18px -6px rgba(217, 45, 32, 0.52);
+  --ios-ambient-a: rgba(255, 69, 58, 0.24);
+  --ios-ambient-b: rgba(255, 214, 102, 0.2);
+  --ios-hero-border: rgba(255, 214, 102, 0.2);
 }

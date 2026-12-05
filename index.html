@@ -32,6 +32,19 @@
           root.style.colorScheme = isDark ? 'dark' : 'light';
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute('content', isDark ? '#000000' : '#F2F2F7');
+          var rawSettings = localStorage.getItem('cuantove.settings.v1');
+          var christmas = true;
+          if (rawSettings) {
+            var parsedSettings = JSON.parse(rawSettings);
+            if (parsedSettings && typeof parsedSettings.christmasMode === 'boolean') {
+              christmas = parsedSettings.christmasMode;
+            }
+          }
+          if (christmas) {
+            root.dataset.festive = 'christmas';
+          } else {
+            delete root.dataset.festive;
+          }
         } catch (_) {}
       })();
     </script>

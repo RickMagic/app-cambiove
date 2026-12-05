@@ -190,10 +190,10 @@ a,
 }
 
 .ios-key-primary {
-  background-color: var(--ios-blue);
+  background-color: var(--ios-cta-bg);
   color: #ffffff;
   border: 0.5px solid transparent;
-  box-shadow: 0 6px 16px -6px rgba(0, 122, 255, 0.45);
+  box-shadow: var(--ios-cta-shadow);
   transition:
     transform 95ms var(--ease-ios-out),
     background-color 140ms var(--ease-ios-out),
@@ -292,6 +292,55 @@ a,
   animation: iosCaretBlink 1.05s ease-in-out infinite;
 }
 
+/* Ambiente Navidad Cálida — CSS puro acelerado por GPU */
+@keyframes christmasSnowFall {
+  0% {
+    transform: translate3d(0, -14px, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--flake-op, 0.5);
+  }
+  86% {
+    opacity: var(--flake-op, 0.5);
+  }
+  100% {
+    transform: translate3d(var(--flake-drift, 16px), 102dvh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes christmasTwinkle {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+}
+
+.christmas-flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 999px;
+  background-color: var(--ios-snow-color);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation-name: christmasSnowFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.christmas-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: christmasTwinkle var(--twinkle-dur, 3.2s) ease-in-out infinite;
+  animation-delay: var(--twinkle-del, 0s);
+}
+
 /* Accessibility: Reduced Transparency, High Contrast, Reduced Motion */
 @media (prefers-reduced-transparency: reduce) {
   .ios-glass,
@@ -332,7 +381,12 @@ a,
   }
   .ios-skeleton,
   .ios-spin,
-  .ios-caret {
+  .ios-caret,
+  .christmas-flake,
+  .christmas-twinkle {
     animation: none;
+  }
+  .christmas-flake {
+    display: none;
   }
 }

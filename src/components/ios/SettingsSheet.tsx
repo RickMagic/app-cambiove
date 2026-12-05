@@ -1,14 +1,22 @@
 import {
+  Bell,
+  BellOff,
+  BellRing,
   Check,
   Download,
+  ExternalLink,
+  Landmark,
   RefreshCw,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Vibrate,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { APP_VERSION } from '../../config/appInfo';
 import type { UpdateCheckStatus } from '../../hooks';
-import type { AppUpdateInfo } from '../../services';
+import type { AppUpdateInfo, NotificationStatus } from '../../services';
 import type {
   AppSettings,
   NumberLocale,
@@ -32,6 +40,11 @@ const DECIMAL_OPTIONS: readonly SegmentOption<'2' | '4'>[] = [
   { value: '4', label: '4 decimales' },
 ];
 
+const AMBIENCE_OPTIONS: readonly SegmentOption<'christmas' | 'original'>[] = [
+  { value: 'christmas', label: 'Navidad' },
+  { value: 'original', label: 'Original' },
+];
+
 export interface SettingsSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -39,10 +52,18 @@ export interface SettingsSheetProps {
   settings: AppSettings;
   availableUpdate: AppUpdateInfo | null;
   updateStatus: UpdateCheckStatus;
+  notifications: NotificationStatus;
   onThemeChange: (next: ThemePreference) => void;
+  onChristmasModeChange: (enabled: boolean) => void;
   onLocaleChange: (next: NumberLocale) => void;
   onDecimalsChange: (next: 2 | 4) => void;
   onHapticsChange: (enabled: boolean) => void;
+  onNotificationsEnabledChange: (enabled: boolean) => void;
+  onNotificationsMutedChange: (muted: boolean) => void;
+  onNotifyBcvChange: (enabled: boolean) => void;
+  onNotifyUpdatesChange: (enabled: boolean) => void;
+  onTestNotification: () => void;
+  onOpenNotificationSettings: () => void;
   onCheckUpdates: () => void;
   onOpenUpdateSheet: () => void;
 }
@@ -54,14 +75,31 @@ export function SettingsSheet({
   settings,
   availableUpdate,
   updateStatus,
+  notifications,
   onThemeChange,
+  onChristmasModeChange,
   onLocaleChange,
   onDecimalsChange,
   onHapticsChange,
+  onNotificationsEnabledChange,
+  onNotificationsMutedChange,
+  onNotifyBcvChange,
+  onNotifyUpdatesChange,
+  onTestNotification,
+  onOpenNotificationSettings,
   onCheckUpdates,
   onOpenUpdateSheet,
 }: SettingsSheetProps) {
   const isChecking = updateStatus === 'checking';
+
+  const notificationsMasterSubtitle =
+    notifications.supported && notifications.permission === 'denied'
+      ? 'Bloqueadas en ajustes de Android'
+      : notifications.enabled
+        ? notifications.muted
+          ? 'Activas · Sin sonido'
+          : 'Activas · Avisos 24/7 con sonido'
+        : 'Desactivadas · Toca para activar';
 
   const updateSubtitle = availableUpdate
     ? `Nueva versión v${availableUpdate.version} disponible`
@@ -172,6 +210,219 @@ export function SettingsSheet({
         </GroupedList>
       </div>
 
+      {/* Notificaciones */}
+      <div className="space-y-1.5">
+        <div
+          className="px-1 text-[12px] font-semibold tracking-wide uppercase"
+          style={{ color: 'var(--ios-label-secondary)' }}
+        >
+          Notificaciones
+        </div>
+        <GroupedList aria-label="Preferencias de notificaciones">
+          <GroupedListRow
+            showDivider={
+              notifications.enabled ||
+              (notifications.supported && notifications.permission === 'denied')
+            }
+            leading={
+              <div
+                className="flex h-9 w-9 items-center justify-center rounded-[10px]"
+                style={
+                  notifications.enabled
+                    ? {
+                        backgroundColor: 'var(--ios-blue-soft)',
+                        color: 'var(--ios-blue)',
+                      }
+                    : {
+                        backgroundColor: 'var(--ios-fill-tertiary)',
+                        color: 'var(--ios-label-secondary)',
+                      }
+                }
+              >
+                {notifications.enabled ? (
+                  <Bell className="h-[18px] w-[18px]" strokeWidth={2.1} />
+                ) : (
+                  <BellOff className="h-[18px] w-[18px]" strokeWidth={2.1} />
+                )}
+              </div>
+            }
+            title="Activar notificaciones"
+            subtitle={notificationsMasterSubtitle}
+            trailing={
+              <IosSwitch
+                checked={notifications.enabled}
+                onChange={onNotificationsEnabledChange}
+                ariaLabel="Activar o desactivar notificaciones"
+              />
+            }
+          />
+
+          {notifications.supported && notifications.permission === 'denied' ? (
+            <GroupedListRow
+              showDivider={notifications.enabled}
+              onClick={onOpenNotificationSettings}
+              ariaLabel="Abrir ajustes de notificaciones de Android"
+              leading={
+                <div
+                  className="flex h-9 w-9 items-center justify-center rounded-[10px]"
+                  style={{
+                    backgroundColor: 'var(--ios-orange-soft)',
+                    color: 'var(--ios-orange)',
+                  }}
+                >
+                  <ExternalLink
+                    className="h-[17px] w-[17px]"
+                    strokeWidth={2.1}
+                  />
+                </div>
+              }
+              title="Permitir en Android"
+              subtitle="Abre los ajustes del sistema para habilitar avisos"
+              trailing={
+                <span
+                  className="rounded-full px-2.5 py-1 text-[11.5px] font-semibold"
+                  style={{
+                    backgroundColor: 'var(--ios-orange-soft)',
+                    color: 'var(--ios-orange)',
+                  }}
+                >
+                  Abrir
+                </span>
+              }
+            />
+          ) : null}
+
+          {notifications.enabled ? (
+            <>
+              <GroupedListRow
+                showDivider
+                leading={
+                  <div
+                    className="flex h-9 w-9 items-center justify-center rounded-[10px]"
+                    style={
+                      notifications.muted
+                        ? {
+                            backgroundColor: 'var(--ios-orange-soft)',
+                            color: 'var(--ios-orange)',
+                          }
+                        : {
+                            backgroundColor: 'var(--ios-fill-tertiary)',
+                            color: 'var(--ios-label-secondary)',
+                          }
+                    }
+                  >
+                    {notifications.muted ? (
+                      <VolumeX
+                        className="h-[18px] w-[18px]"
+                        strokeWidth={2.1}
+                      />
+                    ) : (
+                      <Volume2
+                        className="h-[18px] w-[18px]"
+                        strokeWidth={2.1}
+                      />
+                    )}
+                  </div>
+                }
+                title="Silenciar notificaciones"
+                subtitle="Sin sonido ni vibración"
+                trailing={
+                  <IosSwitch
+                    checked={notifications.muted}
+                    onChange={onNotificationsMutedChange}
+                    ariaLabel="Silenciar sonido y vibración de notificaciones"
+                  />
+                }
+              />
+
+              <GroupedListRow
+                showDivider
+                leading={
+                  <div
+                    className="flex h-9 w-9 items-center justify-center rounded-[10px]"
+                    style={{
+                      backgroundColor: 'var(--ios-blue-soft)',
+                      color: 'var(--ios-blue)',
+                    }}
+                  >
+                    <Landmark className="h-[17px] w-[17px]" strokeWidth={2.1} />
+                  </div>
+                }
+                title="Dólar y Euro BCV"
+                subtitle="Avisa cuando cambie la tasa oficial"
+                trailing={
+                  <IosSwitch
+                    checked={notifications.notifyBcv}
+                    onChange={onNotifyBcvChange}
+                    ariaLabel="Notificar cambios en Dólar y Euro BCV"
+                  />
+                }
+              />
+
+              <GroupedListRow
+                showDivider
+                leading={
+                  <div
+                    className="flex h-9 w-9 items-center justify-center rounded-[10px]"
+                    style={{
+                      backgroundColor: 'var(--ios-green-soft)',
+                      color: 'var(--ios-green)',
+                    }}
+                  >
+                    <Sparkles className="h-[17px] w-[17px]" strokeWidth={2.1} />
+                  </div>
+                }
+                title="Nuevas versiones"
+                subtitle="Avisa si hay una nueva versión"
+                trailing={
+                  <IosSwitch
+                    checked={notifications.notifyUpdates}
+                    onChange={onNotifyUpdatesChange}
+                    ariaLabel="Notificar nuevas versiones de CuantoVE"
+                  />
+                }
+              />
+
+              <GroupedListRow
+                showDivider={false}
+                onClick={onTestNotification}
+                ariaLabel="Enviar notificación de prueba"
+                leading={
+                  <div
+                    className="flex h-9 w-9 items-center justify-center rounded-[10px]"
+                    style={{
+                      backgroundColor: 'var(--ios-fill-tertiary)',
+                      color: 'var(--ios-label-secondary)',
+                    }}
+                  >
+                    <BellRing className="h-[17px] w-[17px]" strokeWidth={2.1} />
+                  </div>
+                }
+                title="Probar notificación"
+                subtitle={
+                  notifications.supported
+                    ? notifications.muted
+                      ? 'Envía un aviso silencioso ahora'
+                      : 'Envía un aviso de prueba ahora'
+                    : 'Disponible en el APK Android'
+                }
+                trailing={
+                  <span
+                    className="rounded-full px-2.5 py-1 text-[11.5px] font-semibold"
+                    style={{
+                      backgroundColor: 'var(--ios-blue-soft)',
+                      color: 'var(--ios-blue)',
+                    }}
+                  >
+                    Probar
+                  </span>
+                }
+              />
+            </>
+          ) : null}
+        </GroupedList>
+      </div>
+
       {/* Apariencia */}
       <div className="space-y-1.5">
         <div
@@ -180,11 +431,39 @@ export function SettingsSheet({
         >
           Apariencia
         </div>
-        <BentoCard variant="solid" radius="md" className="p-3.5">
-          <div className="mb-2.5 text-[14.5px] font-semibold">
-            Tema del sistema
+        <BentoCard variant="solid" radius="md" className="space-y-3.5 p-3.5">
+          <div>
+            <div className="mb-2.5 text-[14.5px] font-semibold">
+              Tema del sistema
+            </div>
+            <ThemeSwitcher value={themePreference} onChange={onThemeChange} />
           </div>
-          <ThemeSwitcher value={themePreference} onChange={onThemeChange} />
+
+          <div
+            className="h-[0.5px] w-full"
+            style={{ backgroundColor: 'var(--ios-separator)' }}
+          />
+
+          <div>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-[14px] font-semibold">
+                Estilo de temporada
+              </span>
+              <span
+                className="text-[11.5px] font-medium"
+                style={{ color: 'var(--ios-label-secondary)' }}
+              >
+                {settings.christmasMode ? 'Navidad Cálida' : 'Original'}
+              </span>
+            </div>
+            <SegmentedControl
+              options={AMBIENCE_OPTIONS}
+              value={settings.christmasMode ? 'christmas' : 'original'}
+              onChange={(val) => onChristmasModeChange(val === 'christmas')}
+              ariaLabel="Elegir modo Navidad o modo Original"
+              size="sm"
+            />
+          </div>
         </BentoCard>
       </div>
 
@@ -294,9 +573,10 @@ export function SettingsSheet({
                 versiones.
               </p>
               <p style={{ color: 'var(--ios-label-secondary)' }}>
-                <strong>Privacidad:</strong> sin cuentas, sin anuncios ni
-                rastreadores. Tus ajustes y caché se guardan solo en tu
-                dispositivo. Código abierto bajo Licencia MIT.
+                <strong>Privacidad:</strong> sin cuentas, sin anuncios, sin
+                servidores propios ni rastreadores. Tus ajustes, caché y
+                notificaciones funcionan 100% de forma local en tu dispositivo.
+                Código abierto bajo Licencia MIT.
               </p>
             </div>
           </div>

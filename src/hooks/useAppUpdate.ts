@@ -20,7 +20,7 @@ export interface UseAppUpdateResult {
   availableUpdate: AppUpdateInfo | null;
   showBanner: boolean;
   status: UpdateCheckStatus;
-  checkForUpdates: (force?: boolean) => Promise<void>;
+  checkForUpdates: (force?: boolean) => Promise<AppUpdateInfo | null>;
   dismissBanner: () => void;
   openDownload: () => void;
 }
@@ -49,44 +49,51 @@ export function useAppUpdate(): UseAppUpdateResult {
   const reqIdRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
 
-  const checkForUpdates = useCallback(async (force: boolean = false) => {
-    const cached = loadCachedUpdateCheck();
-    if (!force && isUpdateCacheFresh(cached)) {
-      if (cached?.latest && isNewerVersion(cached.latest.version)) {
-        setAvailableUpdate(cached.latest);
-        setStatus('available');
-      } else {
+  const checkForUpdates = useCallback(
+    async (force: boolean = false): Promise<AppUpdateInfo | null> => {
+      const cached = loadCachedUpdateCheck();
+      if (!force && isUpdateCacheFresh(cached)) {
+        if (cached?.latest && isNewerVersion(cached.latest.version)) {
+          setAvailableUpdate(cached.latest);
+          setStatus('available');
+          return cached.latest;
+        }
         setAvailableUpdate(null);
         setStatus('up-to-date');
+        return null;
       }
-      return;
-    }
 
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    const reqId = ++reqIdRef.current;
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      const reqId = ++reqIdRef.current;
 
-    setStatus('checking');
+      setStatus('checking');
 
-    try {
-      const latest = await fetchLatestGitHubRelease(controller.signal);
-      if (controller.signal.aborted || reqIdRef.current !== reqId) return;
+      try {
+        const latest = await fetchLatestGitHubRelease(controller.signal);
+        if (controller.signal.aborted || reqIdRef.current !== reqId) return null;
 
-      if (latest && isNewerVersion(latest.version)) {
-        setAvailableUpdate(latest);
-        setStatus('available');
-      } else {
+        if (latest && isNewerVersion(latest.version)) {
+          setAvailableUpdate(latest);
+          setStatus('available');
+          return latest;
+        }
         setAvailableUpdate(null);
         setStatus('up-to-date');
+        return null;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') {
+          return null;
+        }
+        if (reqIdRef.current === reqId) {
+          setStatus(availableUpdate ? 'available' : 'error');
+        }
+        return availableUpdate;
       }
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return;
-      if (reqIdRef.current === reqId) {
-        setStatus(availableUpdate ? 'available' : 'error');
-      }
-    }
-  }, [availableUpdate]);
+    },
+    [availableUpdate],
+  );
 
   // Verificación silenciosa en segundo plano tras montar (respeta caché de 4 h)
   useEffect(() => {

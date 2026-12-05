@@ -43,4 +43,5 @@ export interface AppSettings {
   decimals: 2 | 4;
   customRateVes: number | null;
   hapticsEnabled: boolean;
+  christmasMode: boolean;
 }

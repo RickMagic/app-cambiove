@@ -24,3 +24,20 @@ export {
   saveDismissedUpdateVersion,
 } from './updateService';
 export type { AppUpdateInfo } from './updateService';
+export {
+  consumePendingNotificationAction,
+  getNotificationStatus,
+  isNativeNotificationsSupported,
+  listenNotificationActions,
+  loadLocalNotificationPrefs,
+  openAndroidNotificationSettings,
+  requestNotificationPermission,
+  sendTestNotification,
+  syncNotificationPreferences,
+} from './notificationsService';
+export type {
+  NotificationPermissionState,
+  NotificationPreferences,
+  NotificationStatus,
+  NotificationTapAction,
+} from './notificationsService';

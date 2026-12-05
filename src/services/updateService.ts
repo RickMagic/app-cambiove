@@ -44,7 +44,7 @@ interface GitHubReleaseResponse {
 }
 
 export function normalizeVersion(raw: string): string {
-  return raw.trim().replace(/^v/i, '').split('-')[0];
+  return raw.trim().replace(/^v\.?\s*/i, '').split('-')[0];
 }
 
 /** Retorna > 0 si `a > b`, < 0 si `a < b`, 0 si son iguales. */

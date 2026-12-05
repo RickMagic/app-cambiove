@@ -69,7 +69,7 @@ export function QuickPresetStrip({
             style={
               isActive
                 ? {
-                    backgroundColor: 'var(--ios-blue)',
+                    backgroundColor: 'var(--ios-cta-bg)',
                     color: '#FFFFFF',
                   }
                 : {
@@ -142,8 +142,8 @@ export function ThumbActionDock({
           aria-label="Abrir teclado numérico para escribir monto"
           className="ios-press flex h-[46px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-[15px] border-0 text-[15px] font-semibold text-white"
           style={{
-            backgroundColor: 'var(--ios-blue)',
-            boxShadow: '0 6px 16px -6px rgba(0, 122, 255, 0.45)',
+            backgroundColor: 'var(--ios-cta-bg)',
+            boxShadow: 'var(--ios-cta-shadow)',
           }}
         >
           <Keyboard className="h-[18px] w-[18px]" strokeWidth={2.2} />
