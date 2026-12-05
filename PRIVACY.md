@@ -43,4 +43,4 @@ CuantoVE es una herramienta informativa de código abierto e independiente. **No
 ## 6. Contacto y transparencia
 
 El código fuente completo es auditable públicamente en:
-https://github.com/RickMagic/app-cambiove
+https://github.com/RickMagic/app-cuantove

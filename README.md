@@ -11,7 +11,7 @@ Bolívares · Dólar BCV · USDT (Binance P2P) · Dólar Paralelo · Euro BCV
 
 <br />
 
-[**⬇ Descargar APK para Android (Última versión)**](https://github.com/RickMagic/app-cambiove/releases/latest)
+[**⬇ Descargar APK para Android (Última versión)**](https://github.com/RickMagic/app-cuantove/releases/latest)
 
 [Pantallas](#pantallas) · [Características](#por-qué-cuantove) · [Instalación](#cómo-instalar-en-android) · [Privacidad](PRIVACY.md) · [Licencia MIT](LICENSE)
 
@@ -63,7 +63,7 @@ Bolívares · Dólar BCV · USDT (Binance P2P) · Dólar Paralelo · Euro BCV
 
 ## Cómo instalar en Android
 
-1. Entra a [**GitHub Releases**](https://github.com/RickMagic/app-cambiove/releases/latest) y descarga el archivo **`CuantoVE-v1.0.3-release.apk`**.
+1. Entra a [**GitHub Releases**](https://github.com/RickMagic/app-cuantove/releases/latest) y descarga el archivo **`CuantoVE-v1.0.3-release.apk`**.
 2. Ábrelo desde tus descargas en tu teléfono Android.
 3. Si es la primera vez que instalas una app fuera de Google Play, habilita *"Instalar apps desconocidas"* para tu navegador o gestor de archivos.
 4. La propia app te avisará discretamente cuando exista una nueva versión disponible.
