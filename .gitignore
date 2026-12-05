@@ -8,15 +8,18 @@ dist
 dist-ssr
 *.local
 
-# Android / Capacitor build artifacts
+# Android / Capacitor build artifacts & signing secrets
 android/build
 android/app/build
 android/.gradle
 android/local.properties
+android/keystore.properties
+keystore.properties
 *.apk
 *.aab
 *.keystore
 *.jks
+*.p12
 
 # Logs & OS
 logs

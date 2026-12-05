@@ -1,7 +1,7 @@
 {
   "name": "tasa-ve-app",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "cap:sync": "npm run build && npx cap sync android",
     "cap:open": "npx cap open android",
-    "apk:debug": "npm run cap:sync && cd android && .\\gradlew.bat assembleDebug"
+    "apk:debug": "npm run cap:sync && cd android && .\\gradlew.bat assembleDebug",
+    "apk:release": "npm run cap:sync && cd android && .\\gradlew.bat assembleRelease"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",

@@ -2,7 +2,20 @@
 
 Conversor minimalista de monedas venezolanas (**Bolívares, Dólar BCV, USDT Binance P2P, Dólar Paralelo y Euro BCV**) con diseño inspirado en **iOS Human Interface Guidelines (HIG)**, modo claro (`#F2F2F7`) y modo oscuro **OLED puro** (`#000000`), empaquetado como **APK Android** con Capacitor 8.
 
-## Características (`v1.0.0`)
+## Descargar para Android (APK)
+
+> **Descarga directa oficial (sin cuenta de GitHub):**
+> 👉 [**Descargar última versión de CambioVE (GitHub Releases)**](https://github.com/RickMagic/app-cambiove/releases/latest)
+
+### Cómo instalarla en tu teléfono Android
+1. Entra al enlace de **Releases** y toca el archivo **`.apk`** (ej. `CambioVE-v1.0.1-release.apk`).
+2. Abre el archivo descargado en tu teléfono.
+3. Si es la primera vez que instalas una app fuera de Google Play, Android te pedirá habilitar *"Instalar apps desconocidas"* para tu navegador o gestor de archivos.
+4. *(Opcional)* Puedes comprobar la integridad del archivo comparando su huella **`SHA-256`** publicada en el mismo Release (`SHA256SUMS.txt`).
+
+---
+
+## Características (`v1.0.1`)
 
 - **Diseño estilo iOS HIG & Pantalla Completa Real:**
   - Tarjetas Bento con *Glassmorphism* (`backdrop-filter: blur(20px) saturate(180%)`), listas agrupadas *inset*, tipografía SF Pro / Inter local con `tabular-nums`, *iOS Segmented Control* con animación *spring* y tema **Auto / Claro / OLED**.
@@ -23,7 +36,7 @@ Conversor minimalista de monedas venezolanas (**Bolívares, Dólar BCV, USDT Bin
   - Al tocar el monto o **`Escribir monto`**, sube el **teclado numérico `4×4` propio de la app** sin abrir el teclado del sistema de Android.
 - **Bottom Sheets arrastrables y Háptica Nativa:**
   - **Detalle de tasas:** brechas porcentuales y en bolívares, fuentes en vivo, Compra/Venta P2P y **tasa personalizada manual**.
-  - **Ajustes:** tema (`Auto / Claro / OLED`), separadores (`1.234,56` vs `1,234.56`), precisión (`2` o `4` decimales) y vibración háptica nativa (`@capacitor/haptics`).
+  - **Ajustes:** tema (`Auto / Claro / OLED`), separadores (`1.234,56` vs `1,234.56`), precisión (`2` o `4` decimales), vibración háptica nativa (`@capacitor/haptics`) y aviso legal y de privacidad.
 
 ## Desarrollo local
 
@@ -43,27 +56,40 @@ npm run build
 ### Compilación local (JDK 21 + Android SDK)
 
 ```bash
-# Construir web + sincronizar Capacitor + generar APK debug
+# APK de prueba (debug)
 npm run apk:debug
+
+# APK firmado de producción (requiere android/keystore.properties)
+npm run apk:release
 ```
 
-El archivo compilado queda en:
-`android/app/build/outputs/apk/debug/app-debug.apk`
+### Publicación automática en GitHub Releases
 
-Si tienes tu teléfono Android conectado por USB con depuración USB activa:
+Al subir una etiqueta `v*` (por ejemplo `git tag v1.0.1 && git push origin v1.0.1`), el workflow [`.github/workflows/release-apk.yml`](.github/workflows/release-apk.yml) compila el APK, genera `SHA256SUMS.txt` y publica automáticamente el Release en GitHub.
 
-```bash
-adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-```
+Para que GitHub Actions firme los APK `release` automáticamente en la nube, añade estos 4 secretos en **Settings → Secrets and variables → Actions** del repositorio:
+- `ANDROID_KEYSTORE_BASE64` (tu `.keystore` codificado en Base64)
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
 
-### Compilación automática en GitHub Actions
+## Privacidad y Transparencia
 
-Cada `push` a `main` ejecuta `.github/workflows/build-android-apk.yml` y genera el artefacto descargable **`CambioVE-debug-apk`**.
+CambioVE **no recopila datos personales**, no usa rastreadores ni anuncios y solicita únicamente el permiso `INTERNET` (conexiones HTTPS únicamente). Consulta los detalles completos en [PRIVACY.md](PRIVACY.md).
 
-### Generar APK firmado de lanzamiento (`release`)
+## Aviso Legal
 
-1. Crea tu keystore una sola vez:
-   ```bash
-   keytool -genkey -v -keystore cambiove-release.keystore -alias cambiove -keyalg RSA -keysize 2048 -validity 10000
-   ```
-2. Abre el proyecto en Android Studio (`npm run cap:open`) → **Build → Generate Signed App Bundle / APK → APK**, o configura `signingConfigs` en `android/app/build.gradle` y ejecuta `cd android && .\gradlew.bat assembleRelease`.
+CambioVE es una aplicación independiente de código abierto con fines exclusivamente informativos. **No está afiliada, patrocinada ni avalada por el Banco Central de Venezuela (BCV), Binance, DolarApi, CriptoYa ni Yadio.** Las tasas mostradas son referenciales y provienen de APIs públicas de terceros; verifica siempre el monto final antes de efectuar cualquier transacción.
+
+## Atribuciones y Fuentes
+
+- Cotizaciones e históricos BCV / Paralelo / Euro: [DolarApi.com](https://github.com/enzonotario/dolarapi.com) por Enzo Notario (Licencia MIT).
+- Cotización en vivo USDT/VES (Binance P2P): [CriptoYa](https://criptoya.com).
+- Histórico referencial P2P USDT/VES: [Yadio](https://yadio.io).
+- Tipografía de respaldo: [Inter Variable](https://rsms.me/inter/) (SIL Open Font License 1.1).
+- Iconografía: [Lucide Icons](https://lucide.dev) (Licencia ISC).
+- Empaquetado nativo: [Capacitor](https://capacitorjs.com) (Licencia MIT).
+
+## Licencia
+
+Distribuido bajo la **Licencia MIT**. Consulta el archivo [LICENSE](LICENSE) para más información.

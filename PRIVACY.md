@@ -1,0 +1,45 @@
+# Política de Privacidad — CambioVE
+
+**Última actualización:** diciembre de 2026
+
+En **CambioVE** respetamos tu privacidad. Esta política explica de manera directa qué hace (y qué no hace) la aplicación con tu información.
+
+## 1. Datos que recopilamos
+
+**CambioVE no recopila, almacena en servidores externos, vende ni comparte datos personales.**
+
+- No requiere crear cuenta ni iniciar sesión.
+- No incluye rastreadores, publicidad ni SDKs de analítica de terceros.
+- No accede a contactos, cámara, micrófono, ubicación ni archivos de tu teléfono.
+
+## 2. Almacenamiento local en tu dispositivo
+
+Para ofrecer una experiencia rápida y funcionamiento sin conexión, la app guarda únicamente datos locales en tu teléfono (`localStorage`):
+
+- Preferencias de interfaz (tema Claro/OLED, separadores numéricos, precisión de decimales, respuesta háptica y tasa manual opcional).
+- Caché temporal de las últimas cotizaciones e históricos consultados.
+
+Puedes eliminar estos datos en cualquier momento borrando el almacenamiento de la aplicación desde los ajustes de Android.
+
+## 3. Permisos de Android
+
+CambioVE solicita únicamente el permiso estándar **`android.permission.INTERNET`** para consultar tasas de cambio actualizadas a través de conexiones cifradas **HTTPS** (`usesCleartextTraffic="false"`).
+
+## 4. Servicios públicos de terceros
+
+Para mostrar cotizaciones actualizadas, la app realiza peticiones HTTPS directas desde tu dispositivo a las siguientes APIs públicas:
+
+- **DolarApi Venezuela** (`https://ve.dolarapi.com`) — Tasas de referencia BCV (USD y EUR), Paralelo e históricos.
+- **CriptoYa** (`https://criptoya.com`) — Cotización pública USDT/VES (Binance P2P).
+- **Yadio** (`https://api.yadio.io`) — Histórico referencial P2P USDT/VES.
+
+Al realizar estas consultas, dichos proveedores reciben la información técnica estándar de cualquier petición web (como tu dirección IP) sujeta a sus respectivas políticas de privacidad. CambioVE no envía identificadores personales ni mantiene servidores intermedios propios.
+
+## 5. Aviso legal
+
+CambioVE es una herramienta informativa de código abierto e independiente. **No está afiliada, respaldada ni asociada con el Banco Central de Venezuela (BCV), Binance, DolarApi, CriptoYa ni Yadio.** Las cotizaciones mostradas son meramente referenciales y el usuario es responsable de verificar las tasas antes de realizar cualquier operación financiera.
+
+## 6. Contacto y transparencia
+
+El código fuente completo es auditable públicamente en:
+https://github.com/RickMagic/app-cambiove
